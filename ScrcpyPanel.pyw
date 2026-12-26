@@ -35,7 +35,7 @@ import customtkinter as ctk
 from PIL import Image, ImageDraw
 
 APP_NAME = "Scrcpy Panel"
-APP_VERSION = "0.1.5"
+APP_VERSION = "0.1.6"
 APP_REPO = "skizilisik/ScrcpyPanel"
 GITHUB_LATEST_API = f"https://api.github.com/repos/{APP_REPO}/releases/latest"
 GITHUB_RELEASES_URL = f"https://github.com/{APP_REPO}/releases/latest"
@@ -1686,6 +1686,10 @@ class ScrcpyPanel:
         right.grid(row=0, column=2, rowspan=3, sticky="e")
         right.grid_columnconfigure(0, weight=1)  # esnek boşluk: elemanları sağa it
 
+        # Tema / dil seçicileri: "scrcpy 5.2" yazısının direkt altına (aynı sütun, alt satırlar)
+        self.theme_var = tk.StringVar(value=theme_label_for(self.settings.get("theme", "dark")))
+        self.lang_var = tk.StringVar(value=lang_label_for(self.settings.get("lang", "tr")))
+
         self.version_label = ctk.CTkLabel(
             right,
             text="scrcpy",
@@ -1694,10 +1698,55 @@ class ScrcpyPanel:
             fg_color=CARD,
             corner_radius=14,
             height=28,
-            width=96,
+            width=200,
         )
-        self.version_label.grid(row=0, column=1, padx=(0, 8))
+        self.version_label.grid(row=0, column=0, padx=(0, 8))
 
+        self.theme_menu = ctk.CTkOptionMenu(
+            right,
+            values=theme_option_labels(),
+            variable=self.theme_var,
+            command=self._on_theme_change,
+            width=200,
+            height=28,
+            corner_radius=14,
+            font=(FONT, 12),
+            dropdown_font=(FONT, 12),
+            fg_color=CARD,
+            button_color=CARD_HOVER,
+            button_hover_color=BORDER,
+            text_color=TEXT,
+            dropdown_fg_color=CARD,
+            dropdown_hover_color=CARD_SELECTED,
+            dropdown_text_color=TEXT,
+            dynamic_resizing=False,
+            anchor="w",
+        )
+        self.theme_menu.grid(row=1, column=0, padx=(0, 8), pady=(6, 0))
+
+        self.lang_menu = ctk.CTkOptionMenu(
+            right,
+            values=["Türkçe", "English"],
+            variable=self.lang_var,
+            command=self._on_lang_change,
+            width=200,
+            height=28,
+            corner_radius=14,
+            font=(FONT, 12),
+            dropdown_font=(FONT, 12),
+            fg_color=CARD,
+            button_color=CARD_HOVER,
+            button_hover_color=BORDER,
+            text_color=TEXT,
+            dropdown_fg_color=CARD,
+            dropdown_hover_color=CARD_SELECTED,
+            dropdown_text_color=TEXT,
+            dynamic_resizing=False,
+            anchor="w",
+        )
+        self.lang_menu.grid(row=2, column=0, padx=(0, 8), pady=(6, 0))
+
+        # ADB pili ve Güncelle butonu (sağ tarafta, tema/dil seçicilerinin yanında)
         self.adb_pill = ctk.CTkLabel(
             right,
             text=_t("scanning"),
@@ -1708,55 +1757,7 @@ class ScrcpyPanel:
             height=28,
             width=126,
         )
-        self.adb_pill.grid(row=0, column=2, padx=(0, 8))
-
-        # Tema seçicisi
-        self.theme_var = tk.StringVar(value=theme_label_for(self.settings.get("theme", "dark")))
-        self.theme_menu = ctk.CTkOptionMenu(
-            right,
-            values=theme_option_labels(),
-            variable=self.theme_var,
-            command=self._on_theme_change,
-            width=150,
-            height=28,
-            corner_radius=14,
-            font=(FONT, 12),
-            dropdown_font=(FONT, 12),
-            fg_color=CARD,
-            button_color=CARD_HOVER,
-            button_hover_color=BORDER,
-            text_color=TEXT,
-            dropdown_fg_color=CARD,
-            dropdown_hover_color=CARD_SELECTED,
-            dropdown_text_color=TEXT,
-            dynamic_resizing=False,
-            anchor="w",
-        )
-        self.theme_menu.grid(row=0, column=3, padx=(0, 8))
-
-        # Dil seçicisi
-        self.lang_var = tk.StringVar(value=lang_label_for(self.settings.get("lang", "tr")))
-        self.lang_menu = ctk.CTkOptionMenu(
-            right,
-            values=["Türkçe", "English"],
-            variable=self.lang_var,
-            command=self._on_lang_change,
-            width=120,
-            height=28,
-            corner_radius=14,
-            font=(FONT, 12),
-            dropdown_font=(FONT, 12),
-            fg_color=CARD,
-            button_color=CARD_HOVER,
-            button_hover_color=BORDER,
-            text_color=TEXT,
-            dropdown_fg_color=CARD,
-            dropdown_hover_color=CARD_SELECTED,
-            dropdown_text_color=TEXT,
-            dynamic_resizing=False,
-            anchor="w",
-        )
-        self.lang_menu.grid(row=0, column=4, padx=(0, 8))
+        self.adb_pill.grid(row=0, column=1, padx=(0, 8))
 
         self.btn_update = ctk.CTkButton(
             right,
@@ -1772,7 +1773,7 @@ class ScrcpyPanel:
             text_color=ACCENT,
             command=self._on_update_clicked,
         )
-        self.btn_update.grid(row=0, column=5, padx=(0, 0))
+        self.btn_update.grid(row=0, column=2, padx=(0, 0))
 
     def _build_body(self) -> None:
         body = ctk.CTkFrame(self.root, fg_color="transparent")
