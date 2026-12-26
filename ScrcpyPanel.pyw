@@ -35,7 +35,7 @@ import customtkinter as ctk
 from PIL import Image, ImageDraw
 
 APP_NAME = "Scrcpy Panel"
-APP_VERSION = "0.1.2"
+APP_VERSION = "0.1.0"
 APP_REPO = "skizilisik/ScrcpyPanel"
 GITHUB_LATEST_API = f"https://api.github.com/repos/{APP_REPO}/releases/latest"
 GITHUB_RELEASES_URL = f"https://github.com/{APP_REPO}/releases/latest"
@@ -71,34 +71,455 @@ TEMP_DIR = Path(tempfile.gettempdir()) / "ScrcpyPanel"
 CREATE_NO_WINDOW = 0x08000000 if os.name == "nt" else 0
 
 # ---------------------------------------------------------------------------
-# Renkler
+# Colors (dark / light palettes) and appearance
 # ---------------------------------------------------------------------------
-BG = "#0b1017"
-SURFACE = "#121a24"
-CARD = "#172230"
-CARD_HOVER = "#1d2b3c"
-CARD_SELECTED = "#1b3347"
-BORDER = "#243447"
-BORDER_HOVER = "#33485f"
-ACCENT = "#22d3ee"
-ACCENT_HOVER = "#06b6d4"
-ACCENT_SOFT = "#12374a"
-ACCENT_SOFT_HOVER = "#17475f"
-ACCENT_BORDER = "#1e526b"
-ACCENT_BG = "#0f3445"
-TEXT = "#e8f0f8"
-MUTED = "#8ea3b8"
-DIM = "#5f7388"
-GREEN = "#34d399"
-GREEN_BG = "#123a2f"
-AMBER = "#fbbf24"
-AMBER_BG = "#3b2d10"
-RED = "#f87171"
-RED_BG = "#3d1a1e"
-BLUE = "#60a5fa"
-BLUE_BG = "#152c4a"
+DARK_PALETTE = {
+    "BG": "#0b1017",
+    "SURFACE": "#121a24",
+    "CARD": "#172230",
+    "CARD_HOVER": "#1d2b3c",
+    "CARD_SELECTED": "#1b3347",
+    "BORDER": "#243447",
+    "BORDER_HOVER": "#33485f",
+    "ACCENT": "#22d3ee",
+    "ACCENT_HOVER": "#06b6d4",
+    "ACCENT_SOFT": "#12374a",
+    "ACCENT_SOFT_HOVER": "#17475f",
+    "ACCENT_BORDER": "#1e526b",
+    "ACCENT_BG": "#0f3445",
+    "TEXT": "#e8f0f8",
+    "MUTED": "#8ea3b8",
+    "DIM": "#5f7388",
+    "GREEN": "#34d399",
+    "GREEN_BG": "#123a2f",
+    "AMBER": "#fbbf24",
+    "AMBER_BG": "#3b2d10",
+    "RED": "#f87171",
+    "RED_BG": "#3d1a1e",
+    "BLUE": "#60a5fa",
+    "BLUE_BG": "#152c4a",
+}
+
+LIGHT_PALETTE = {
+    "BG": "#eef2f7",
+    "SURFACE": "#ffffff",
+    "CARD": "#ffffff",
+    "CARD_HOVER": "#e9eff7",
+    "CARD_SELECTED": "#d9effb",
+    "BORDER": "#dbe4ee",
+    "BORDER_HOVER": "#bccfe0",
+    "ACCENT": "#0891b2",
+    "ACCENT_HOVER": "#0e7490",
+    "ACCENT_SOFT": "#ddf3fb",
+    "ACCENT_SOFT_HOVER": "#c7ebf8",
+    "ACCENT_BORDER": "#93d6ec",
+    "ACCENT_BG": "#d3effa",
+    "TEXT": "#0f1c2b",
+    "MUTED": "#52657a",
+    "DIM": "#7c8da0",
+    "GREEN": "#059669",
+    "GREEN_BG": "#d7f3e8",
+    "AMBER": "#b45309",
+    "AMBER_BG": "#fdeeda",
+    "RED": "#dc2626",
+    "RED_BG": "#fbe3e4",
+    "BLUE": "#2563eb",
+    "BLUE_BG": "#e0eaff",
+}
+
+
+def detect_system_dark() -> bool:
+    """Windows'ta sistem koyu tema etkin mi? (Varsayılan: koyu)"""
+    try:
+        import winreg
+
+        with winreg.OpenKey(
+            winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
+        ) as key:
+            value, _ = winreg.QueryValueEx(key, "AppsUseLightTheme")
+        return value == 0
+    except Exception:
+        return True
+
 
 FONT = "Segoe UI"
+
+
+# ---------------------------------------------------------------------------
+# Languages (TR / EN)
+# ---------------------------------------------------------------------------
+LANG = "tr"
+
+TRANSLATIONS = {
+    "en": {
+        "app_title": "Scrcpy Panel — Android Screen Mirroring",
+        "subtitle": "Android screen mirroring center",
+        "developer": "Developer: MiCR0",
+        "update_btn": "⬇  Update",
+        "update_btn_ver": "⬇  Update  v{version}",
+        "update_status": "New version released: v{version} (currently v{current}). Press the 'Update' button.",
+        "update_check_failed": "Update check failed.",
+        "open_download_failed": "Could not open download page: {url}",
+        "scanning": "● Scanning",
+        "adb_ready": "● ADB ready",
+        "adb_error": "● ADB error",
+        "devices_header": "CONNECTED DEVICES",
+        "count": "{n} device(s)",
+        "refresh": "Refresh",
+        "wireless": "Wireless Connect",
+        "restart_adb": "Restart ADB",
+        "keys_hint": "↑ ↓  Select     Enter / Double-click  Mirror     F5  Refresh",
+        "selected_device": "SELECTED DEVICE",
+        "no_device": "No device",
+        "no_device_selected": "No device selected",
+        "select_prompt": "Select a connected device or connect a new one.",
+        "resolution": "Resolution",
+        "battery": "Battery",
+        "battery_value": "{b}%",
+        "battery_sub": "Battery {b}%",
+        "mirror_screen": "▶  Mirror Screen",
+        "bring_to_front": "Bring Mirroring Window to Front",
+        "authorize_btn": "Authorize on the Phone",
+        "offline_btn": "Device Offline",
+        "unavailable": "Mirroring Unavailable",
+        "open_output": "Open Output Folder",
+        "disconnect_wireless": "Disconnect Wireless",
+        "disconnecting": "Disconnecting...",
+        "mirroring_settings": "MIRRORING SETTINGS",
+        "always_on_top": "Always on top",
+        "stay_awake": "Stay awake",
+        "turn_screen_off": "Turn screen off",
+        "mute_audio": "Mute audio",
+        "max_size": "Max size",
+        "fps": "FPS",
+        "bitrate": "Bitrate",
+        "record_mp4": "Record MP4",
+        "rec_path": "→ output\\recordings",
+        "language": "Language",
+        "theme": "Theme",
+        "theme_dark": "Dark",
+        "theme_light": "Light",
+        "theme_system": "System default",
+        "appearance_applied": "Settings saved. The interface has been refreshed.",
+        "starting": "Starting...",
+        "mirroring_badge": "● Mirroring",
+        "connection_usb": "USB connection",
+        "connection_wireless": "Wireless (Wi-Fi)",
+        "st_device": "Ready",
+        "st_unauthorized": "Permission pending",
+        "st_offline": "Offline",
+        "st_authorizing": "Authorizing",
+        "st_connecting": "Connecting",
+        "st_recovery": "Recovery",
+        "st_sideload": "Sideload",
+        "st_bootloader": "Bootloader",
+        "st_no_permissions": "No driver permission",
+        "st_unknown": "Unknown",
+        "pill_no_permission": "● No permission",
+        "sub_unauthorized": "Please authorize 'USB debugging' on the phone",
+        "sub_offline": "Connection lost — check the cable or reconnect the device",
+        "sub_no_permissions": "No driver permission — unplug and replug the device",
+        "sub_connecting": "Connecting, please wait...",
+        "sub_cannot": "Screen mirroring cannot be started in this mode",
+        "hint_unauthorized": "{name}: Please authorize 'USB debugging' on your phone.",
+        "hint_offline": "{name} is offline. Check the cable and debugging permission.",
+        "hint_no_permissions": "{name}: No driver permission. Unplug and replug the device.",
+        "hint_cannot": "{name} cannot be mirrored right now ({state}).",
+        "idle_devices": "{n} device(s) connected. Use ↑ ↓ keys or the mouse to select.",
+        "idle_none": "Waiting for a connected device... Connect a device via USB.",
+        "adb_error_status": "ADB error: {err}",
+        "scanning_status": "Scanning devices...",
+        "dev_connected": "Device connected: {name}",
+        "dev_detected": "Device detected: {name} ({state})",
+        "dev_ready": "Device ready: {name}",
+        "dev_removed": "Device removed: {serial}",
+        "went_offline": "{name} went offline.",
+        "unauthorized_status": "{name}: Please authorize USB debugging on the phone.",
+        "empty_adb_title": "Cannot access ADB",
+        "empty_adb_desc": "Devices could not be scanned: {err}\n\nMake sure ADB is running and try the 'Restart ADB' button.",
+        "empty_title": "No connected device found",
+        "empty_desc": "Connect your phone to the computer with a USB cable, enable USB debugging in Developer Options, and approve the permission prompt on the phone screen.",
+        "mirror_closed": "Mirroring closed: {name}",
+        "mirror_ended": "Mirroring ended (code {code}): {name} — {detail}",
+        "see_log": "See scrcpy_panel.log for details",
+        "window_front": "{name} window brought to front.",
+        "already_mirroring": "{name} is already being mirrored.",
+        "scrcpy_missing": "scrcpy.exe not found: {path}",
+        "adb_missing": "adb.exe not found: {path}",
+        "rec_folder_error": "Could not create the recordings folder: {exc}",
+        "rec_started": "Recording started: {name} → output\\recordings\\{file}",
+        "mirroring_start": "{name} is being mirrored...",
+        "scrcpy_start_failed": "scrcpy could not be started: {exc}",
+        "output_folder": "Output folder: {path}",
+        "folder_failed": "Could not open the folder: {exc}",
+        "adb_restart_title": "Restart ADB",
+        "adb_restart_q": "Active mirroring sessions will be interrupted. Continue?",
+        "restarting_adb": "Restarting ADB...",
+        "adb_restart_failed": "ADB could not be restarted: {err}",
+        "adb_restarted": "ADB restarted, scanning devices...",
+        "wireless_disconnecting": "Disconnecting wireless device: {serial}...",
+        "wireless_disconnected": "Wireless connection closed: {serial}",
+        "disconnect_failed": "Could not disconnect: {detail}",
+        "unknown_error": "unknown error",
+        "adb_exit": "adb exit code {code}",
+        "fatal_missing": "scrcpy.exe not found:\n{path}\n\nScrcpyPanel must be in the same folder as scrcpy.exe and adb.exe.",
+        "fatal_unexpected": "An unexpected error occurred while starting Scrcpy Panel.\nSee scrcpy_panel.log for details.",
+        "adb_cmd_failed": "Could not run ADB command: {exc}",
+        "tcp_failed": "TCP mode could not be enabled: {detail}",
+        "wifi_ip_failed": "Could not get the device's Wi-Fi IP address. Is Wi-Fi on and on the same network?",
+        "tcp_connected_failed": "Device put into TCP mode but could not connect ({target}): {msg}",
+        "connect_cmd_failed": "Could not run connect command: {exc}",
+        "conn_failed": "Connection failed",
+        "no_response": "No response",
+        "w_title": "Wireless Connect",
+        "w_desc": "Connect your phone over Wi-Fi; no USB cable needed.",
+        "w_sec1": "1 · Switch USB device to wireless mode",
+        "w_sec1_desc": "Select a device connected and authorized via USB. The phone and computer must be on the same Wi-Fi network.",
+        "w_no_eligible": "No eligible device — connect via USB first",
+        "w_open": "Open Wireless Connection",
+        "w_placeholder": "Connection result will appear here when a device is selected.",
+        "w_sec2": "2 · Connect via IP address",
+        "w_sec2_desc": "Enter the IP address and port shown on the phone's Developer Options > Wireless debugging screen (Android 11+).",
+        "w_ip_hint": "Example: 192.168.1.25:5555 — if you omit the port, 5555 is used.",
+        "w_connect": "Connect",
+        "w_connecting": "Connecting...",
+        "w_connecting_target": "Connecting: {target} ...",
+        "w_connected": "Connected: {target}",
+        "w_connected_wireless": "Wireless device connected: {target}",
+        "w_connect_failed": "Could not connect ({target}): {msg}",
+        "w_connect_failed_status": "Wireless connection failed: {target} — {msg}",
+        "w_invalid": "Enter a valid address. Example: 192.168.1.25:5555",
+        "w_foot": "Tip: Once connected, you can unplug the USB cable. Wireless devices appear in the list as IP:PORT.",
+        "w_close": "Close",
+        "w_preparing": "Preparing...",
+        "w_busy": "Putting device into TCP mode and getting its Wi-Fi IP address, please wait...",
+        "w_connected_tip": "Connected: {msg} — you can now unplug the USB cable.",
+        "w_established": "Wireless connection established: {msg}",
+        "w_wireless_failed_exc": "Could not switch device to wireless mode: {exc}",
+    },
+    "tr": {
+        "app_title": "Scrcpy Panel — Android Ekran Yansıtma",
+        "subtitle": "Android ekran yansıtma merkezi",
+        "developer": "Geliştirici: MiCR0",
+        "update_btn": "⬇  Güncelle",
+        "update_btn_ver": "⬇  Güncelle  v{version}",
+        "update_status": "Yeni sürüm yayınlandı: v{version} (şu an v{current}). 'Güncelle' düğmesine basın.",
+        "update_check_failed": "Güncelleme kontrolü yapılamadı.",
+        "open_download_failed": "İndirme sayfası açılamadı: {url}",
+        "scanning": "● Taranıyor",
+        "adb_ready": "● ADB hazır",
+        "adb_error": "● ADB hatası",
+        "devices_header": "BAĞLI CİHAZLAR",
+        "count": "{n} cihaz",
+        "refresh": "Yenile",
+        "wireless": "Kablosuz Bağlan",
+        "restart_adb": "ADB Yenile",
+        "keys_hint": "↑ ↓  Seçim     Enter / Çift tık  Yansıt     F5  Yenile",
+        "selected_device": "SEÇİLİ CİHAZ",
+        "no_device": "Cihaz yok",
+        "no_device_selected": "Cihaz seçilmedi",
+        "select_prompt": "Bağlı bir cihaz seçin veya yeni bir cihaz bağlayın.",
+        "resolution": "Çözünürlük",
+        "battery": "Pil",
+        "battery_value": "%{b}",
+        "battery_sub": "Pil %{b}",
+        "mirror_screen": "▶  Ekranı Yansıt",
+        "bring_to_front": "Yansıtılan Pencereyi Öne Getir",
+        "authorize_btn": "Telefonda İzni Onaylayın",
+        "offline_btn": "Cihaz Çevrimdışı",
+        "unavailable": "Yansıtma Kullanılamıyor",
+        "open_output": "Çıktı Klasörünü Aç",
+        "disconnect_wireless": "Kablosuz Bağlantıyı Kes",
+        "disconnecting": "Bağlantı kesiliyor...",
+        "mirroring_settings": "YANSITMA AYARLARI",
+        "always_on_top": "Her zaman üstte",
+        "stay_awake": "Ekran açık kalsın",
+        "turn_screen_off": "Ekranı kapat",
+        "mute_audio": "Sesi kapat",
+        "max_size": "Maks. boyut",
+        "fps": "FPS",
+        "bitrate": "Bit hızı",
+        "record_mp4": "MP4 kaydı al",
+        "rec_path": "→ cikti\\kayitlar",
+        "language": "Dil",
+        "theme": "Tema",
+        "theme_dark": "Koyu",
+        "theme_light": "Açık",
+        "theme_system": "Sistem varsayılanı",
+        "appearance_applied": "Ayarlar kaydedildi. Arayüz yenilendi.",
+        "starting": "Başlatılıyor...",
+        "mirroring_badge": "● Yansıtılıyor",
+        "connection_usb": "USB bağlantısı",
+        "connection_wireless": "Kablosuz (Wi-Fi)",
+        "st_device": "Hazır",
+        "st_unauthorized": "İzin bekliyor",
+        "st_offline": "Çevrimdışı",
+        "st_authorizing": "Yetkilendiriliyor",
+        "st_connecting": "Bağlanıyor",
+        "st_recovery": "Recovery",
+        "st_sideload": "Sideload",
+        "st_bootloader": "Bootloader",
+        "st_no_permissions": "Sürücü izni yok",
+        "st_unknown": "Bilinmiyor",
+        "pill_no_permission": "● İzin yok",
+        "sub_unauthorized": "Telefondaki 'USB hata ayıklamaya izin ver' penceresini onaylayın",
+        "sub_offline": "Bağlantı koptu — kabloyu kontrol edin veya cihazı yeniden bağlayın",
+        "sub_no_permissions": "Sürücü izni yok — cihazı çıkarıp yeniden takın",
+        "sub_connecting": "Bağlantı kuruluyor, lütfen bekleyin...",
+        "sub_cannot": "Bu modda ekran yansıtma başlatılamaz",
+        "hint_unauthorized": "{name}: Telefonunuzdaki 'USB hata ayıklamaya izin ver' penceresini onaylayın.",
+        "hint_offline": "{name} çevrimdışı. Kabloyu ve hata ayıklama iznini kontrol edin.",
+        "hint_no_permissions": "{name}: Sürücü izni yok. Cihazı çıkarıp yeniden takın.",
+        "hint_cannot": "{name} şu anda yansıtılamıyor ({state}).",
+        "idle_devices": "{n} cihaz bağlı. Seçmek için ↑ ↓ tuşlarını veya fareyi kullanın.",
+        "idle_none": "Bağlı cihaz bekleniyor... USB ile bir cihaz bağlayın.",
+        "adb_error_status": "ADB hatası: {err}",
+        "scanning_status": "Cihazlar taranıyor...",
+        "dev_connected": "Cihaz bağlandı: {name}",
+        "dev_detected": "Cihaz algılandı: {name} ({state})",
+        "dev_ready": "Cihaz hazır: {name}",
+        "dev_removed": "Cihaz ayrıldı: {serial}",
+        "went_offline": "{name} çevrimdışı oldu.",
+        "unauthorized_status": "{name}: Telefondaki USB hata ayıklama iznini onaylayın.",
+        "empty_adb_title": "ADB'ye erişilemedi",
+        "empty_adb_desc": "Cihazlar taranamadı: {err}\n\nADB'nin çalıştığından emin olun ve 'ADB Yenile' düğmesini deneyin.",
+        "empty_title": "Bağlı cihaz bulunamadı",
+        "empty_desc": "Telefonunuzu USB kablosuyla bilgisayara bağlayın, Geliştirici Seçenekleri'nden USB hata ayıklamayı açın ve telefon ekranındaki izin isteğini onaylayın.",
+        "mirror_closed": "Yansıtma kapatıldı: {name}",
+        "mirror_ended": "Yansıtma sonlandı (kod {code}): {name} — {detail}",
+        "see_log": "Ayrıntılar scrcpy_panel.log dosyasında",
+        "window_front": "{name} penceresi öne getirildi.",
+        "already_mirroring": "{name} zaten yansıtılıyor.",
+        "scrcpy_missing": "scrcpy.exe bulunamadı: {path}",
+        "adb_missing": "adb.exe bulunamadı: {path}",
+        "rec_folder_error": "Kayıt klasörü oluşturulamadı: {exc}",
+        "rec_started": "Kayıt başlatıldı: {name} → cikti\\kayitlar\\{file}",
+        "mirroring_start": "{name} yansıtılıyor...",
+        "scrcpy_start_failed": "scrcpy başlatılamadı: {exc}",
+        "output_folder": "Çıktı klasörü: {path}",
+        "folder_failed": "Klasör açılamadı: {exc}",
+        "adb_restart_title": "ADB'yi Yeniden Başlat",
+        "adb_restart_q": "Aktif yansıtma oturumları kesilecek. Devam edilsin mi?",
+        "restarting_adb": "ADB yeniden başlatılıyor...",
+        "adb_restart_failed": "ADB yeniden başlatılamadı: {err}",
+        "adb_restarted": "ADB yeniden başlatıldı, cihazlar taranıyor...",
+        "wireless_disconnecting": "Kablosuz bağlantı kesiliyor: {serial}...",
+        "wireless_disconnected": "Kablosuz bağlantı kesildi: {serial}",
+        "disconnect_failed": "Bağlantı kesilemedi: {detail}",
+        "unknown_error": "bilinmeyen hata",
+        "adb_exit": "adb çıkış kodu {code}",
+        "fatal_missing": "scrcpy.exe bulunamadı:\n{path}\n\nScrcpyPanel, scrcpy.exe ve adb.exe ile aynı klasörde olmalıdır.",
+        "fatal_unexpected": "Scrcpy Panel başlatılırken beklenmeyen bir hata oluştu.\nAyrıntılar scrcpy_panel.log dosyasında.",
+        "adb_cmd_failed": "ADB komutu çalıştırılamadı: {exc}",
+        "tcp_failed": "TCP modu açılamadı: {detail}",
+        "wifi_ip_failed": "Cihazın Wi-Fi IP adresi alınamadı. Wi-Fi açık ve aynı ağa bağlı mı?",
+        "tcp_connected_failed": "Cihaz TCP moduna alındı ancak bağlanılamadı ({target}): {msg}",
+        "connect_cmd_failed": "Bağlantı komutu çalıştırılamadı: {exc}",
+        "conn_failed": "Bağlantı kurulamadı",
+        "no_response": "Yanıt alınamadı",
+        "w_title": "Kablosuz Bağlan",
+        "w_desc": "Telefonunuzu Wi-Fi üzerinden bağlayın; USB kablosuna ihtiyacınız kalmaz.",
+        "w_sec1": "1 · USB cihazını kablosuz moda al",
+        "w_sec1_desc": "USB ile bağlı ve izni verilmiş bir cihaz seçin. Telefon ve bilgisayar aynı Wi-Fi ağında olmalıdır.",
+        "w_no_eligible": "Uygun cihaz yok — önce USB ile bağlayın",
+        "w_open": "Kablosuz Bağlantıyı Aç",
+        "w_placeholder": "Cihaz seçildiğinde bağlantı sonucu burada görünecek.",
+        "w_sec2": "2 · IP adresi ile bağlan",
+        "w_sec2_desc": "Telefonun Geliştirici Seçenekleri > Kablosuz hata ayıklama ekranındaki IP adresi ve bağlantı noktasını yazın (Android 11+).",
+        "w_ip_hint": "Örnek: 192.168.1.25:5555 — port yazmazsanız 5555 kullanılır.",
+        "w_connect": "Bağlan",
+        "w_connecting": "Bağlanıyor...",
+        "w_connecting_target": "Bağlanılıyor: {target} ...",
+        "w_connected": "Bağlandı: {target}",
+        "w_connected_wireless": "Kablosuz cihaz bağlandı: {target}",
+        "w_connect_failed": "Bağlanılamadı ({target}): {msg}",
+        "w_connect_failed_status": "Kablosuz bağlanılamadı: {target} — {msg}",
+        "w_invalid": "Geçerli bir adres girin. Örnek: 192.168.1.25:5555",
+        "w_foot": "İpucu: Bağlandıktan sonra USB kablosunu çıkarabilirsiniz. Kablosuz cihazlar listede IP:PORT olarak görünür.",
+        "w_close": "Kapat",
+        "w_preparing": "Hazırlanıyor...",
+        "w_busy": "Cihaz TCP moduna alınıyor ve Wi-Fi IP adresi alınıyor, lütfen bekleyin...",
+        "w_connected_tip": "Bağlandı: {msg} — artık USB kablosunu çıkarabilirsiniz.",
+        "w_established": "Kablosuz bağlantı kuruldu: {msg}",
+        "w_wireless_failed_exc": "Cihaz kablosuz moda alınamadı: {exc}",
+    },
+}
+
+
+def _t(key: str, **kwargs) -> str:
+    """Returns the text for the current language (LANG). Supports {placeholders}."""
+    text = TRANSLATIONS.get(LANG, {}).get(key) or TRANSLATIONS["en"].get(key, key)
+    if kwargs:
+        try:
+            return text.format(**kwargs)
+        except (KeyError, IndexError):
+            return text
+    return text
+
+
+def apply_appearance(settings: dict) -> None:
+    """Applies language + theme from settings (palette globals + ctk mode)."""
+    global LANG
+    theme = settings.get("theme", "dark")
+    LANG = "tr" if settings.get("lang", "tr") == "tr" else "en"
+    if theme == "light":
+        palette, mode = LIGHT_PALETTE, "Light"
+    elif theme == "system":
+        palette = DARK_PALETTE if detect_system_dark() else LIGHT_PALETTE
+        mode = "System"
+    else:
+        palette, mode = DARK_PALETTE, "Dark"
+    globals().update(palette)
+    try:
+        ctk.set_appearance_mode(mode)
+    except Exception:
+        pass
+
+
+def theme_option_labels() -> list[str]:
+    return [_t("theme_dark"), _t("theme_light"), _t("theme_system")]
+
+
+def theme_label_for(theme: str) -> str:
+    mapping = {"dark": "theme_dark", "light": "theme_light", "system": "theme_system"}
+    return _t(mapping.get(theme, "theme_dark"))
+
+
+def theme_code_from_label(label: str) -> str:
+    for lang_texts in TRANSLATIONS.values():
+        for code, key in (("dark", "theme_dark"), ("light", "theme_light"), ("system", "theme_system")):
+            if lang_texts.get(key) == label:
+                return code
+    return "dark"
+
+
+def lang_label_for(lang: str) -> str:
+    return "Türkçe" if lang == "tr" else "English"
+
+
+def lang_code_from_label(label: str) -> str:
+    return "tr" if label == "Türkçe" else "en"
+
+
+def detect_system_lang() -> str:
+    """Windows sistem dili Türkçe ise 'tr', aksi halde 'en' döndürür."""
+    try:
+        import ctypes
+
+        lang_id = ctypes.windll.kernel32.GetUserDefaultUILanguage()
+        if lang_id in (0x041F, 0x081F):  # tr-TR
+            return "tr"
+    except Exception:
+        pass
+    try:
+        import locale
+
+        code = (locale.getdefaultlocale()[0] or "").lower()
+        if code.startswith("tr"):
+            return "tr"
+    except Exception:
+        pass
+    return "en"
 
 # ---------------------------------------------------------------------------
 # Günlük (log)
@@ -169,6 +590,8 @@ def default_settings() -> dict:
         "max_size": "Original",
         "max_fps": "Default",
         "bitrate": "Default",
+        "lang": detect_system_lang(),
+        "theme": "system",
     }
 
 
@@ -179,6 +602,10 @@ def _normalize_settings(raw) -> dict:
     for key in ("always_on_top", "stay_awake", "turn_screen_off", "mute_audio", "record"):
         if isinstance(raw.get(key), bool):
             settings[key] = raw[key]
+    if raw.get("lang") in ("tr", "en"):
+        settings["lang"] = raw["lang"]
+    if raw.get("theme") in ("dark", "light", "system"):
+        settings["theme"] = raw["theme"]
     if raw.get("max_size") in MAX_SIZE_OPTIONS:
         settings["max_size"] = raw["max_size"]
     if raw.get("max_fps") in FPS_OPTIONS:
@@ -209,18 +636,22 @@ def save_settings(settings: dict, path: Path = SETTINGS_PATH) -> None:
 # ---------------------------------------------------------------------------
 # ADB çıktı ayrıştırma
 # ---------------------------------------------------------------------------
-STATE_LABELS = {
-    "device": "Ready",
-    "unauthorized": "Permission pending",
-    "offline": "Offline",
-    "authorizing": "Authorizing",
-    "connecting": "Connecting",
-    "recovery": "Recovery",
-    "sideload": "Sideload",
-    "bootloader": "Bootloader",
-    "no permissions": "No driver permission",
-    "unknown": "Unknown",
-}
+def state_labels() -> dict:
+    return {
+        "device": _t("st_device"),
+        "unauthorized": _t("st_unauthorized"),
+        "offline": _t("st_offline"),
+        "authorizing": _t("st_authorizing"),
+        "connecting": _t("st_connecting"),
+        "recovery": _t("st_recovery"),
+        "sideload": _t("st_sideload"),
+        "bootloader": _t("st_bootloader"),
+        "no permissions": _t("st_no_permissions"),
+        "unknown": _t("st_unknown"),
+    }
+
+
+STATE_LABELS = state_labels()
 
 _KNOWN_STATES = set(STATE_LABELS)
 
@@ -322,19 +753,20 @@ def device_name(device: dict | None) -> str:
 
 def state_pill(state: str) -> tuple[str, str, str]:
     """(text, text color, background color)"""
+    labels = state_labels()
     if state == "device":
-        return ("● Ready", GREEN, GREEN_BG)
+        return (f"● {labels['device']}", GREEN, GREEN_BG)
     if state == "unauthorized":
-        return ("● Permission pending", AMBER, AMBER_BG)
+        return (f"● {labels['unauthorized']}", AMBER, AMBER_BG)
     if state == "offline":
-        return ("● Offline", RED, RED_BG)
+        return (f"● {labels['offline']}", RED, RED_BG)
     if state in ("authorizing", "connecting"):
-        return (f"● {STATE_LABELS[state]}", AMBER, AMBER_BG)
+        return (f"● {labels[state]}", AMBER, AMBER_BG)
     if state == "no permissions":
-        return ("● No permission", RED, RED_BG)
+        return (_t("pill_no_permission"), RED, RED_BG)
     if state in ("recovery", "sideload", "bootloader"):
-        return (f"● {STATE_LABELS[state]}", BLUE, BLUE_BG)
-    return (f"● {STATE_LABELS.get(state, state)}", DIM, CARD)
+        return (f"● {labels[state]}", BLUE, BLUE_BG)
+    return (f"● {labels.get(state, state)}", DIM, CARD)
 
 
 def phone_color_for_state(state: str) -> str:
@@ -358,29 +790,29 @@ def device_subline(device: dict) -> str:
         if info.get("android"):
             parts.append(f"Android {info['android']}")
         if info.get("battery"):
-            parts.append(f"Battery %{info['battery']}")
+            parts.append(_t("battery_sub", b=info["battery"]))
         return "  ·  ".join(parts)
     if state == "unauthorized":
-        return "Please authorize 'USB debugging' on the phone"
+        return _t("sub_unauthorized")
     if state == "offline":
-        return "Connection lost — check the cable or reconnect the device"
+        return _t("sub_offline")
     if state == "no permissions":
-        return "No driver permission — unplug and replug the device"
+        return _t("sub_no_permissions")
     if state in ("authorizing", "connecting"):
-        return "Connecting, please wait..."
-    return "Screen mirroring cannot be started in this mode"
+        return _t("sub_connecting")
+    return _t("sub_cannot")
 
 
 def state_hint(device: dict) -> str:
     state = device["state"]
     name = device_name(device)
     if state == "unauthorized":
-        return f"{name}: Please authorize 'USB debugging' on your phone."
+        return _t("hint_unauthorized", name=name)
     if state == "offline":
-        return f"{name} is offline. Check the cable and debugging permission."
+        return _t("hint_offline", name=name)
     if state == "no permissions":
-        return f"{name}: No driver permission. Unplug and replug the device."
-    return f"{name} cannot be mirrored right now ({STATE_LABELS.get(state, state)})."
+        return _t("hint_no_permissions", name=name)
+    return _t("hint_cannot", name=name, state=state_labels().get(state, state))
 
 
 def sanitize_filename(name: str) -> str:
@@ -450,7 +882,7 @@ def normalize_connect_target(text: str) -> str | None:
 def parse_adb_connect(output: str, returncode: int = 0) -> tuple[bool, str]:
     text = (output or "").strip()
     low = text.lower()
-    message = first_line(text) or ("Connection failed" if returncode else "No response")
+    message = first_line(text) or (_t("conn_failed") if returncode else _t("no_response"))
     if "connected to" in low:
         return True, message
     return False, message
@@ -500,10 +932,10 @@ def enable_wireless(serial: str) -> tuple[bool, str]:
     try:
         result = run_capture([ADB_EXE, "-s", serial, "tcpip", "5555"], timeout=12)
     except (OSError, subprocess.SubprocessError) as exc:
-        return False, f"Could not run ADB command: {exc}"
+        return False, _t("adb_cmd_failed", exc=exc)
     out = combined_output(result)
     if result.returncode != 0 or "restarting in tcp mode" not in out.lower():
-        return False, f"TCP mode could not be enabled: {first_line(out) or 'unknown error'}"
+        return False, _t("tcp_failed", detail=first_line(out) or _t("unknown_error"))
     time.sleep(1.5)
     ip = None
     for _ in range(4):
@@ -512,16 +944,16 @@ def enable_wireless(serial: str) -> tuple[bool, str]:
             break
         time.sleep(1.0)
     if not ip:
-        return False, "Could not get the device's Wi-Fi IP address. Is Wi-Fi on and on the same network?"
+        return False, _t("wifi_ip_failed")
     target = f"{ip}:5555"
     try:
         conn = run_capture([ADB_EXE, "connect", target], timeout=12)
     except (OSError, subprocess.SubprocessError) as exc:
-        return False, f"Could not run connect command: {exc}"
+        return False, _t("connect_cmd_failed", exc=exc)
     ok, msg = parse_adb_connect(combined_output(conn), conn.returncode)
     if ok:
         return True, target
-    return False, f"Device put into TCP mode but could not connect ({target}): {msg}"
+    return False, _t("tcp_connected_failed", target=target, msg=msg)
 
 
 def detect_scrcpy_version() -> str:
@@ -676,7 +1108,7 @@ class DeviceCard(ctk.CTkFrame):
 
         self.run_label = ctk.CTkLabel(
             self.badges,
-            text="● Mirroring",
+            text=_t("mirroring_badge"),
             font=(FONT, 11, "bold"),
             text_color=ACCENT,
             fg_color=ACCENT_BG,
@@ -787,7 +1219,7 @@ class WirelessDialog(ctk.CTkToplevel):
         self._connect_busy = False
         self._usb_map: dict[str, str] = {}
 
-        self.title("Wireless Connect")
+        self.title(_t("w_title"))
         self.configure(fg_color=BG)
         self.resizable(False, False)
         self.transient(app.root)
@@ -859,10 +1291,10 @@ class WirelessDialog(ctk.CTkToplevel):
         outer = ctk.CTkFrame(self, fg_color="transparent")
         outer.pack(fill="both", expand=True, padx=20, pady=18)
 
-        ctk.CTkLabel(outer, text="Wireless Connect", font=(FONT, 19, "bold"), text_color=TEXT, anchor="w").pack(fill="x")
+        ctk.CTkLabel(outer, text=_t("w_title"), font=(FONT, 19, "bold"), text_color=TEXT, anchor="w").pack(fill="x")
         ctk.CTkLabel(
             outer,
-            text="Connect your phone over Wi-Fi; no USB cable needed.",
+            text=_t("w_desc"),
             font=(FONT, 12),
             text_color=MUTED,
             anchor="w",
@@ -871,8 +1303,8 @@ class WirelessDialog(ctk.CTkToplevel):
         # ---- Section 1: Put USB device into TCP mode ----
         inner = self._section(
             outer,
-            "1 · Switch USB device to wireless mode",
-            "Select a device connected and authorized via USB. The phone and computer must be on the same Wi-Fi network.",
+            _t("w_sec1"),
+            _t("w_sec1_desc"),
         )
         row = ctk.CTkFrame(inner, fg_color="transparent")
         row.pack(fill="x")
@@ -910,18 +1342,18 @@ class WirelessDialog(ctk.CTkToplevel):
             self.usb_menu = ctk.CTkOptionMenu(row, values=labels, variable=self.usb_var, **menu_style)
             self.usb_menu.grid(row=0, column=0, sticky="ew", padx=(0, 8))
         else:
-            placeholder = "No eligible device — connect via USB first"
+            placeholder = _t("w_no_eligible")
             self.usb_var = tk.StringVar(value=placeholder)
             self.usb_menu = ctk.CTkOptionMenu(row, values=[placeholder], variable=self.usb_var, state="disabled", **menu_style)
             self.usb_menu.grid(row=0, column=0, sticky="ew", padx=(0, 8))
 
-        self.btn_tcpip = self._accent_button(row, "Open Wireless Connection", self._prepare_wireless, width=170, height=34)
+        self.btn_tcpip = self._accent_button(row, _t("w_open"), self._prepare_wireless, width=170, height=34)
         self.btn_tcpip.grid(row=0, column=1)
         if not labels:
             self.btn_tcpip.configure(state="disabled", fg_color=CARD, hover_color=CARD, text_color=MUTED)
         self.tcpip_result = ctk.CTkLabel(
             inner,
-            text="Connection result will appear here when a device is selected.",
+            text=_t("w_placeholder"),
             font=(FONT, 12),
             text_color=DIM,
             anchor="w",
@@ -933,8 +1365,8 @@ class WirelessDialog(ctk.CTkToplevel):
         # ---- Section 2: Connect via IP address ----
         inner2 = self._section(
             outer,
-            "2 · Connect via IP address",
-            "Enter the IP address and port shown on the phone's Developer Options > Wireless debugging screen (Android 11+).",
+            _t("w_sec2"),
+            _t("w_sec2_desc"),
             pady=(10, 0),
         )
 
@@ -955,11 +1387,11 @@ class WirelessDialog(ctk.CTkToplevel):
         )
         self.ip_entry.grid(row=0, column=0, sticky="ew", padx=(0, 8))
         self.ip_entry.bind("<Return>", lambda _e: self._connect_by_ip())
-        self.btn_connect = self._accent_button(row2, "Connect", self._connect_by_ip, width=110, height=34)
+        self.btn_connect = self._accent_button(row2, _t("w_connect"), self._connect_by_ip, width=110, height=34)
         self.btn_connect.grid(row=0, column=1)
         self.ip_result = ctk.CTkLabel(
             inner2,
-            text="Example: 192.168.1.25:5555 — if you omit the port, 5555 is used.",
+            text=_t("w_ip_hint"),
             font=(FONT, 12),
             text_color=DIM,
             anchor="w",
@@ -974,7 +1406,7 @@ class WirelessDialog(ctk.CTkToplevel):
         foot.grid_columnconfigure(0, weight=1)
         ctk.CTkLabel(
             foot,
-            text="Tip: Once connected, you can unplug the USB cable. Wireless devices appear in the list as IP:PORT.",
+            text=_t("w_foot"),
             font=(FONT, 11),
             text_color=DIM,
             justify="left",
@@ -983,7 +1415,7 @@ class WirelessDialog(ctk.CTkToplevel):
         ).grid(row=0, column=0, sticky="w")
         ctk.CTkButton(
             foot,
-            text="Close",
+            text=_t("w_close"),
             width=92,
             height=32,
             corner_radius=9,
@@ -1013,9 +1445,9 @@ class WirelessDialog(ctk.CTkToplevel):
         if not serial:
             return
         self.btn_tcpip.configure(
-            state="disabled", text="Preparing...", fg_color=CARD, hover_color=CARD, text_color=MUTED
+            state="disabled", text=_t("w_preparing"), fg_color=CARD, hover_color=CARD, text_color=MUTED
         )
-        self._set_result(self.tcpip_result, "Putting device into TCP mode and getting its Wi-Fi IP address, please wait...", "busy")
+        self._set_result(self.tcpip_result, _t("w_busy"), "busy")
         app = self.app
 
         def work():
@@ -1023,21 +1455,21 @@ class WirelessDialog(ctk.CTkToplevel):
                 ok, msg = enable_wireless(serial)
             except Exception as exc:
                 log_exception("prepare_wireless")
-                ok, msg = False, f"Could not switch device to wireless mode: {exc}"
+                ok, msg = False, _t("w_wireless_failed_exc", exc=exc)
 
             def done():
                 if self._closed or not self.winfo_exists():
                     return
                 self.btn_tcpip.configure(
                     state="normal",
-                    text="Open Wireless Connection",
+                    text=_t("w_open"),
                     fg_color=ACCENT,
                     hover_color=ACCENT_HOVER,
                     text_color="#04222b",
                 )
                 if ok:
-                    self._set_result(self.tcpip_result, f"Connected: {msg} — you can now unplug the USB cable.", "ok")
-                    app.set_status(f"Wireless connection established: {msg}", "ok", 7000)
+                    self._set_result(self.tcpip_result, _t("w_connected_tip", msg=msg), "ok")
+                    app.set_status(_t("w_established", msg=msg), "ok", 7000)
                     app.refresh_now()
                 else:
                     self._set_result(self.tcpip_result, msg, "error")
@@ -1052,13 +1484,13 @@ class WirelessDialog(ctk.CTkToplevel):
             return
         target = normalize_connect_target(self.ip_entry.get())
         if not target:
-            self._set_result(self.ip_result, "Enter a valid address. Example: 192.168.1.25:5555", "error")
+            self._set_result(self.ip_result, _t("w_invalid"), "error")
             return
         self._connect_busy = True
         self.btn_connect.configure(
-            state="disabled", text="Connecting...", fg_color=CARD, hover_color=CARD, text_color=MUTED
+            state="disabled", text=_t("w_connecting"), fg_color=CARD, hover_color=CARD, text_color=MUTED
         )
-        self._set_result(self.ip_result, f"Connecting: {target} ...", "busy")
+        self._set_result(self.ip_result, _t("w_connecting_target", target=target), "busy")
         app = self.app
 
         def work():
@@ -1067,7 +1499,7 @@ class WirelessDialog(ctk.CTkToplevel):
                 ok, msg = parse_adb_connect(combined_output(result), result.returncode)
             except Exception as exc:
                 log_exception("connect_by_ip")
-                ok, msg = False, f"Could not run connect command: {exc}"
+                ok, msg = False, _t("connect_cmd_failed", exc=exc)
 
             def done():
                 self._connect_busy = False
@@ -1075,18 +1507,18 @@ class WirelessDialog(ctk.CTkToplevel):
                     return
                 self.btn_connect.configure(
                     state="normal",
-                    text="Connect",
+                    text=_t("w_connect"),
                     fg_color=ACCENT,
                     hover_color=ACCENT_HOVER,
                     text_color="#04222b",
                 )
                 if ok:
-                    self._set_result(self.ip_result, f"Connected: {target}", "ok")
-                    app.set_status(f"Wireless device connected: {target}", "ok", 6000)
+                    self._set_result(self.ip_result, _t("w_connected", target=target), "ok")
+                    app.set_status(_t("w_connected_wireless", target=target), "ok", 6000)
                     app.refresh_now()
                 else:
-                    self._set_result(self.ip_result, f"Could not connect ({target}): {msg}", "error")
-                    app.set_status(f"Wireless connection failed: {target} — {msg}", "error", 9000)
+                    self._set_result(self.ip_result, _t("w_connect_failed", target=target, msg=msg), "error")
+                    app.set_status(_t("w_connect_failed_status", target=target, msg=msg), "error", 9000)
 
             app.post(done)
 
@@ -1115,6 +1547,7 @@ class ScrcpyPanel:
     def __init__(self, root: ctk.CTk):
         self.root = root
         self.settings = load_settings()
+        apply_appearance(self.settings)
         self.devices: list[dict] = []
         self.selected_serial: str | None = None
         self.cards: dict[str, DeviceCard] = {}
@@ -1165,7 +1598,7 @@ class ScrcpyPanel:
     # ------------------------------------------------------------------
     def _configure_window(self) -> None:
         root = self.root
-        root.title(f"{APP_NAME} — Android Screen Mirroring")
+        root.title(_t("app_title"))
         root.configure(fg_color=BG)
         try:
             if ICON_PATH.exists():
@@ -1243,17 +1676,17 @@ class ScrcpyPanel:
             row=0, column=1, sticky="sw"
         )
         ctk.CTkLabel(
-            header, text="Android screen mirroring center", font=(FONT, 12), text_color=MUTED, anchor="w"
+            header, text=_t("subtitle"), font=(FONT, 12), text_color=MUTED, anchor="w"
         ).grid(row=1, column=1, sticky="nw")
         ctk.CTkLabel(
-            header, text="Developer: MiCR0", font=(FONT, 11), text_color=DIM, anchor="w"
+            header, text=_t("developer"), font=(FONT, 11), text_color=DIM, anchor="w"
         ).grid(row=2, column=1, sticky="nw", pady=(2, 0))
 
         right = ctk.CTkFrame(header, fg_color="transparent")
         right.grid(row=0, column=2, rowspan=2, sticky="e")
         self.btn_update = ctk.CTkButton(
             right,
-            text="⬇  Update",
+            text=_t("update_btn"),
             width=150,
             height=28,
             corner_radius=14,
@@ -1267,7 +1700,7 @@ class ScrcpyPanel:
         )
         self.adb_pill = ctk.CTkLabel(
             right,
-            text="● Scanning",
+            text=_t("scanning"),
             font=(FONT, 12, "bold"),
             text_color=AMBER,
             fg_color=AMBER_BG,
@@ -1304,18 +1737,18 @@ class ScrcpyPanel:
         toolbar = ctk.CTkFrame(left, fg_color="transparent")
         toolbar.grid(row=0, column=0, sticky="ew", pady=(0, 10))
         toolbar.grid_columnconfigure(1, weight=1)
-        ctk.CTkLabel(toolbar, text="CONNECTED DEVICES", font=(FONT, 11, "bold"), text_color=MUTED).grid(
+        ctk.CTkLabel(toolbar, text=_t("devices_header"), font=(FONT, 11, "bold"), text_color=MUTED).grid(
             row=0, column=0, sticky="w"
         )
-        self.count_label = ctk.CTkLabel(toolbar, text="0 devices", font=(FONT, 11, "bold"), text_color=ACCENT)
+        self.count_label = ctk.CTkLabel(toolbar, text=_t("count", n=0), font=(FONT, 11, "bold"), text_color=ACCENT)
         self.count_label.grid(row=0, column=1, sticky="w", padx=(10, 0))
         btns = ctk.CTkFrame(toolbar, fg_color="transparent")
         btns.grid(row=0, column=2, sticky="e")
-        self.btn_refresh = self._tool_button(btns, "Refresh", self.on_refresh_clicked, width=84)
+        self.btn_refresh = self._tool_button(btns, _t("refresh"), self.on_refresh_clicked, width=84)
         self.btn_refresh.pack(side="left", padx=(0, 6))
-        self.btn_wireless = self._tool_button(btns, "Wireless Connect", self.open_wireless_dialog, width=146, accent=True)
+        self.btn_wireless = self._tool_button(btns, _t("wireless"), self.open_wireless_dialog, width=146, accent=True)
         self.btn_wireless.pack(side="left", padx=(0, 6))
-        self.btn_adb = self._tool_button(btns, "Restart ADB", self._restart_adb, width=110)
+        self.btn_adb = self._tool_button(btns, _t("restart_adb"), self._restart_adb, width=110)
         self.btn_adb.pack(side="left")
 
         self.list_frame = ctk.CTkScrollableFrame(
@@ -1332,13 +1765,13 @@ class ScrcpyPanel:
 
         ctk.CTkLabel(
             left,
-            text="↑ ↓  Select     Enter / Double-click  Mirror     F5  Refresh",
+            text=_t("keys_hint"),
             font=(FONT, 11),
             text_color=DIM,
             anchor="w",
         ).grid(row=2, column=0, sticky="w", pady=(8, 0))
         ctk.CTkLabel(
-            left, text="Developer: MiCR0", font=(FONT, 11), text_color=DIM, anchor="w"
+            left, text=_t("developer"), font=(FONT, 11), text_color=DIM, anchor="w"
         ).grid(row=3, column=0, sticky="w", pady=(4, 0))
 
         # ---------------- sağ sütun: seçili cihaz + ayarlar ----------------
@@ -1357,12 +1790,12 @@ class ScrcpyPanel:
         top = ctk.CTkFrame(inner, fg_color="transparent")
         top.grid(row=0, column=0, sticky="ew")
         top.grid_columnconfigure(0, weight=1)
-        ctk.CTkLabel(top, text="SELECTED DEVICE", font=(FONT, 11, "bold"), text_color=MUTED).grid(
+        ctk.CTkLabel(top, text=_t("selected_device"), font=(FONT, 11, "bold"), text_color=MUTED).grid(
             row=0, column=0, sticky="w"
         )
         self.detail_pill = ctk.CTkLabel(
             top,
-            text="No device",
+            text=_t("no_device"),
             font=(FONT, 11, "bold"),
             text_color=MUTED,
             fg_color=CARD,
@@ -1373,18 +1806,18 @@ class ScrcpyPanel:
         self.detail_pill.grid(row=0, column=1, sticky="e")
 
         self.detail_name = ctk.CTkLabel(
-            inner, text="No device selected", font=(FONT, 18, "bold"), text_color=TEXT, anchor="w"
+            inner, text=_t("no_device_selected"), font=(FONT, 18, "bold"), text_color=TEXT, anchor="w"
         )
         self.detail_name.grid(row=1, column=0, sticky="ew", pady=(8, 0))
         self.detail_sub = ctk.CTkLabel(
-            inner, text="Select a connected device or connect a new one.", font=(FONT, 12), text_color=MUTED, anchor="w"
+            inner, text=_t("select_prompt"), font=(FONT, 12), text_color=MUTED, anchor="w"
         )
         self.detail_sub.grid(row=2, column=0, sticky="ew", pady=(1, 0))
 
         tiles = ctk.CTkFrame(inner, fg_color="transparent")
         tiles.grid(row=3, column=0, sticky="ew", pady=(10, 0))
         self.tile_values: dict[str, ctk.CTkLabel] = {}
-        tile_defs = [("android", "Android"), ("resolution", "Resolution"), ("battery", "Battery")]
+        tile_defs = [("android", "Android"), ("resolution", _t("resolution")), ("battery", _t("battery"))]
         for idx, (key, caption) in enumerate(tile_defs):
             tiles.grid_columnconfigure(idx, weight=1, uniform="tile")
             tile = ctk.CTkFrame(tiles, fg_color=CARD, corner_radius=10)
@@ -1398,7 +1831,7 @@ class ScrcpyPanel:
 
         self.btn_primary = ctk.CTkButton(
             inner,
-            text="▶  Mirror Screen",
+            text=_t("mirror_screen"),
             height=44,
             corner_radius=10,
             font=(FONT, 15, "bold"),
@@ -1412,7 +1845,7 @@ class ScrcpyPanel:
 
         self.btn_folder = ctk.CTkButton(
             inner,
-            text="Open Output Folder",
+            text=_t("open_output"),
             command=self.open_output_dir,
             height=32,
             corner_radius=9,
@@ -1427,7 +1860,7 @@ class ScrcpyPanel:
 
         self.btn_disconnect = ctk.CTkButton(
             inner,
-            text="Disconnect Wireless",
+            text=_t("disconnect_wireless"),
             height=30,
             corner_radius=9,
             font=(FONT, 12, "bold"),
@@ -1447,7 +1880,7 @@ class ScrcpyPanel:
         inner = ctk.CTkFrame(card, fg_color="transparent")
         inner.pack(fill="x", padx=16, pady=14)
 
-        ctk.CTkLabel(inner, text="MIRRORING SETTINGS", font=(FONT, 11, "bold"), text_color=MUTED, anchor="w").pack(
+        ctk.CTkLabel(inner, text=_t("mirroring_settings"), font=(FONT, 11, "bold"), text_color=MUTED, anchor="w").pack(
             fill="x"
         )
 
@@ -1456,10 +1889,10 @@ class ScrcpyPanel:
         grid.grid_columnconfigure(0, weight=1, uniform="sw")
         grid.grid_columnconfigure(1, weight=1, uniform="sw")
         switch_defs = [
-            ("always_on_top", "Always on top"),
-            ("stay_awake", "Stay awake"),
-            ("turn_screen_off", "Turn screen off"),
-            ("mute_audio", "Mute audio"),
+            ("always_on_top", _t("always_on_top")),
+            ("stay_awake", _t("stay_awake")),
+            ("turn_screen_off", _t("turn_screen_off")),
+            ("mute_audio", _t("mute_audio")),
         ]
         self.switch_vars: dict[str, tk.IntVar] = {}
         for idx, (key, label) in enumerate(switch_defs):
@@ -1490,9 +1923,9 @@ class ScrcpyPanel:
         opts.grid_columnconfigure(1, weight=8, uniform="opt")
         opts.grid_columnconfigure(2, weight=8, uniform="opt")
         opt_defs = [
-            ("max_size", "Max size", MAX_SIZE_OPTIONS),
-            ("max_fps", "FPS", FPS_OPTIONS),
-            ("bitrate", "Bitrate", BITRATE_OPTIONS),
+            ("max_size", _t("max_size"), MAX_SIZE_OPTIONS),
+            ("max_fps", _t("fps"), FPS_OPTIONS),
+            ("bitrate", _t("bitrate"), BITRATE_OPTIONS),
         ]
         self.option_vars: dict[str, tk.StringVar] = {}
         for idx, (key, label, values) in enumerate(opt_defs):
@@ -1529,7 +1962,7 @@ class ScrcpyPanel:
         self.switch_vars["record"] = rec_var
         ctk.CTkSwitch(
             rec_row,
-            text="Record MP4",
+            text=_t("record_mp4"),
             variable=rec_var,
             onvalue=1,
             offvalue=0,
@@ -1544,7 +1977,54 @@ class ScrcpyPanel:
             width=160,
             command=lambda: self._on_switch_toggle("record"),
         ).pack(side="left")
-        ctk.CTkLabel(rec_row, text="→ output\\recordings", font=(FONT, 11), text_color=DIM).pack(side="right")
+        ctk.CTkLabel(rec_row, text=_t("rec_path"), font=(FONT, 11), text_color=DIM).pack(side="right")
+
+        # ---------------- language / theme row ----------------
+        appear = ctk.CTkFrame(inner, fg_color="transparent")
+        appear.pack(fill="x", pady=(10, 0))
+        appear.grid_columnconfigure(1, weight=1)
+        appear.grid_columnconfigure(3, weight=1)
+        menu_style2 = dict(
+            height=30,
+            corner_radius=8,
+            font=(FONT, 12),
+            dropdown_font=(FONT, 12),
+            fg_color=CARD,
+            button_color=CARD_HOVER,
+            button_hover_color=BORDER,
+            text_color=TEXT,
+            dropdown_fg_color=CARD,
+            dropdown_hover_color=CARD_SELECTED,
+            dropdown_text_color=TEXT,
+            dynamic_resizing=False,
+            anchor="w",
+        )
+        ctk.CTkLabel(appear, text=_t("language"), font=(FONT, 12), text_color=MUTED, anchor="w").grid(
+            row=0, column=0, sticky="w", padx=(0, 8)
+        )
+        self.lang_var = tk.StringVar(value=lang_label_for(self.settings.get("lang", "tr")))
+        self.lang_menu = ctk.CTkOptionMenu(
+            appear,
+            values=["Türkçe", "English"],
+            variable=self.lang_var,
+            command=self._on_lang_change,
+            width=120,
+            **menu_style2,
+        )
+        self.lang_menu.grid(row=0, column=1, sticky="ew", padx=(0, 12))
+        ctk.CTkLabel(appear, text=_t("theme"), font=(FONT, 12), text_color=MUTED, anchor="w").grid(
+            row=0, column=2, sticky="w", padx=(0, 8)
+        )
+        self.theme_var = tk.StringVar(value=theme_label_for(self.settings.get("theme", "dark")))
+        self.theme_menu = ctk.CTkOptionMenu(
+            appear,
+            values=theme_option_labels(),
+            variable=self.theme_var,
+            command=self._on_theme_change,
+            width=160,
+            **menu_style2,
+        )
+        self.theme_menu.grid(row=0, column=3, sticky="ew")
 
     def _build_status_bar(self) -> None:
         bar = ctk.CTkFrame(self.root, fg_color=SURFACE, corner_radius=10, height=34)
@@ -1553,7 +2033,7 @@ class ScrcpyPanel:
         bar.grid_columnconfigure(1, weight=1)
         self.status_dot = ctk.CTkLabel(bar, text="●", font=(FONT, 12), text_color=ACCENT, width=18)
         self.status_dot.grid(row=0, column=0, padx=(12, 2), pady=6)
-        self.status_label = ctk.CTkLabel(bar, text="Starting...", font=(FONT, 12), text_color=MUTED, anchor="w")
+        self.status_label = ctk.CTkLabel(bar, text=_t("starting"), font=(FONT, 12), text_color=MUTED, anchor="w")
         self.status_label.grid(row=0, column=1, sticky="ew", padx=(0, 12), pady=6)
 
     def _bind_keys(self) -> None:
@@ -1617,19 +2097,78 @@ class ScrcpyPanel:
 
     def _set_idle_status(self) -> None:
         if self.devices_error:
-            self.set_status(f"ADB error: {self.devices_error}", "error", 0)
+            self.set_status(_t("adb_error_status", err=self.devices_error), "error", 0)
             return
         if self.devices:
-            msg = f"{len(self.devices)} device(s) connected. Use ↑ ↓ keys or the mouse to select."
+            msg = _t("idle_devices", n=len(self.devices))
         else:
-            msg = "Waiting for a connected device... Connect a device via USB."
+            msg = _t("idle_none")
         self.set_status(msg, "idle", 0)
 
     def _apply_adb_pill(self) -> None:
         if self.adb_ok:
-            self.adb_pill.configure(text="● ADB ready", text_color=GREEN, fg_color=GREEN_BG)
+            self.adb_pill.configure(text=_t("adb_ready"), text_color=GREEN, fg_color=GREEN_BG)
         else:
-            self.adb_pill.configure(text="● ADB error", text_color=RED, fg_color=RED_BG)
+            self.adb_pill.configure(text=_t("adb_error"), text_color=RED, fg_color=RED_BG)
+
+    # ------------------------------------------------------------------
+    # Language / theme
+    # ------------------------------------------------------------------
+    def _on_lang_change(self, value: str) -> None:
+        code = lang_code_from_label(value)
+        if code == self.settings.get("lang", "tr"):
+            return
+        self.settings["lang"] = code
+        save_settings(self.settings)
+        self._rebuild_ui()
+
+    def _on_theme_change(self, value: str) -> None:
+        code = theme_code_from_label(value)
+        if code == self.settings.get("theme", "dark"):
+            return
+        self.settings["theme"] = code
+        save_settings(self.settings)
+        self._rebuild_ui()
+
+    def _rebuild_ui(self) -> None:
+        """Applies language/theme changes by rebuilding the whole interface."""
+        if self._closing:
+            return
+        for after_id in (self.status_after, self._scrollbar_after):
+            if after_id:
+                try:
+                    self.root.after_cancel(after_id)
+                except Exception:
+                    pass
+        try:
+            if self.wireless_dialog is not None:
+                self.wireless_dialog.close()
+        except Exception:
+            pass
+        apply_appearance(self.settings)
+        for child in self.root.winfo_children():
+            try:
+                child.destroy()
+            except Exception:
+                pass
+        self.cards = {}
+        self.empty_state = None
+        self._phone_images = {}
+        self.status_after = None
+        self._scrollbar_after = None
+        self._configure_window()
+        self._build_ui()
+        self._bind_keys()
+        self._apply_adb_pill()
+        self._rebuild_device_list()
+        self._update_detail()
+        self._set_count()
+        for serial, proc in list(self.procs.items()):
+            if self._is_running(serial):
+                card = self.cards.get(serial)
+                if card is not None:
+                    card.set_running(True)
+        self.set_status(_t("appearance_applied"), "ok", 4000)
 
     # ------------------------------------------------------------------
     # Seçim
@@ -1703,13 +2242,13 @@ class ScrcpyPanel:
         self._wake.set()
 
     def on_refresh_clicked(self) -> None:
-        self.set_status("Scanning devices...", "info", 1200)
+        self.set_status(_t("scanning_status"), "info", 1200)
         self.refresh_now()
 
     def _query_devices(self) -> list[dict]:
         result = run_capture([ADB_EXE, "devices", "-l"], timeout=10)
         if result.returncode != 0:
-            raise RuntimeError(first_line(combined_output(result)) or f"adb exit code {result.returncode}")
+            raise RuntimeError(first_line(combined_output(result)) or _t("adb_exit", code=result.returncode))
         return parse_adb_devices(result.stdout or "")
 
     def _fetch_info(self, serial: str) -> dict | None:
@@ -1807,19 +2346,19 @@ class ScrcpyPanel:
                 url = data.get("html_url") or GITHUB_RELEASES_URL
                 self.post(lambda t=tag, u=url: self._show_update_button(t, u))
         except Exception:
-            log_event("Update check failed.")
+            log_event(_t("update_check_failed"))
 
     def _show_update_button(self, version: str, url: str) -> None:
         if self._closing:
             return
         try:
             self.btn_update.configure(
-                text=f"⬇  Update  v{version}",
+                text=_t("update_btn_ver", version=version),
                 command=lambda u=url: self._on_update_clicked(u),
             )
             self.btn_update.pack(side="left", padx=(0, 8), before=self.adb_pill)
             self.set_status(
-                f"New version released: v{version} (currently v{APP_VERSION}). Press the 'Update' button.",
+                _t("update_status", version=version, current=APP_VERSION),
                 "ok",
                 0,
             )
@@ -1831,7 +2370,7 @@ class ScrcpyPanel:
         try:
             webbrowser.open(url or GITHUB_RELEASES_URL)
         except Exception:
-            log_event("Could not open download page: " + str(url))
+            log_event(_t("open_download_failed", url=url))
 
     # ------------------------------------------------------------------
     # Aygıt listesi güncelleme (UI iş parçacığı)
@@ -1841,7 +2380,7 @@ class ScrcpyPanel:
             return
         if devices is None:
             self.adb_ok = False
-            self.devices_error = error or "unknown error"
+            self.devices_error = error or _t("unknown_error")
             self._apply_adb_pill()
             self.devices = []
             self.selected_serial = None
@@ -1851,7 +2390,7 @@ class ScrcpyPanel:
             self._rebuild_device_list()
             self._update_detail()
             self._set_count()
-            self.set_status(f"ADB error: {self.devices_error}", "error", 0)
+            self.set_status(_t("adb_error_status", err=self.devices_error), "error", 0)
             return
 
         had_error = self.devices_error is not None
@@ -1882,6 +2421,7 @@ class ScrcpyPanel:
             self._set_idle_status()
             return
 
+        labels = state_labels()
         for dev in devices:
             serial = dev["serial"]
             state = dev["state"]
@@ -1889,23 +2429,23 @@ class ScrcpyPanel:
             prev = old_states.get(serial)
             if prev is None:
                 if state == "device":
-                    self.set_status(f"Device connected: {name}", "ok", 5000)
+                    self.set_status(_t("dev_connected", name=name), "ok", 5000)
                 elif state == "unauthorized":
-                    self.set_status(f"{name}: Please authorize USB debugging on the phone.", "warn", 7000)
+                    self.set_status(_t("unauthorized_status", name=name), "warn", 7000)
                 else:
-                    self.set_status(f"Device detected: {name} ({STATE_LABELS.get(state, state)})", "info", 5000)
+                    self.set_status(_t("dev_detected", name=name, state=labels.get(state, state)), "info", 5000)
             elif prev != state:
                 if state == "device":
-                    self.set_status(f"Device ready: {name}", "ok", 5000)
+                    self.set_status(_t("dev_ready", name=name), "ok", 5000)
                 elif state == "unauthorized":
-                    self.set_status(f"{name}: Please authorize USB debugging on the phone.", "warn", 7000)
+                    self.set_status(_t("unauthorized_status", name=name), "warn", 7000)
                 elif state == "offline":
-                    self.set_status(f"{name} went offline.", "warn", 5000)
+                    self.set_status(_t("went_offline", name=name), "warn", 5000)
         for serial in sorted(old_serials - new_serials):
-            self.set_status(f"Device removed: {serial}", "info", 4000)
+            self.set_status(_t("dev_removed", serial=serial), "info", 4000)
 
     def _set_count(self) -> None:
-        self.count_label.configure(text=f"{len(self.devices)} device(s)")
+        self.count_label.configure(text=_t("count", n=len(self.devices)))
 
     def _rebuild_device_list(self) -> None:
         for card in self.cards.values():
@@ -1964,18 +2504,12 @@ class ScrcpyPanel:
         inner.pack(fill="x", padx=24, pady=34)
 
         if self.devices_error:
-            title = "Cannot access ADB"
-            desc = (
-                f"Devices could not be scanned: {self.devices_error}\n\n"
-                "Make sure ADB is running and try the 'Restart ADB' button."
-            )
+            title = _t("empty_adb_title")
+            desc = _t("empty_adb_desc", err=self.devices_error)
             color = RED
         else:
-            title = "No connected device found"
-            desc = (
-                "Connect your phone to the computer with a USB cable, enable USB debugging "
-                "in Developer Options, and approve the permission prompt on the phone screen."
-            )
+            title = _t("empty_title")
+            desc = _t("empty_desc")
             color = DIM
 
         ctk.CTkLabel(inner, text="", image=self.phone_image(color, 68)).pack()
@@ -1988,7 +2522,7 @@ class ScrcpyPanel:
         row.pack(pady=(16, 0))
         ctk.CTkButton(
             row,
-            text="Wireless Connect",
+            text=_t("wireless"),
             command=self.open_wireless_dialog,
             width=140,
             height=32,
@@ -2002,7 +2536,7 @@ class ScrcpyPanel:
         ).pack(side="left", padx=(0, 8))
         ctk.CTkButton(
             row,
-            text="Refresh",
+            text=_t("refresh"),
             command=self.on_refresh_clicked,
             width=90,
             height=32,
@@ -2032,12 +2566,12 @@ class ScrcpyPanel:
     def _update_detail(self) -> None:
         dev = self.selected_device()
         if dev is None:
-            self.detail_pill.configure(text="No device", text_color=MUTED, fg_color=CARD)
-            self.detail_name.configure(text="No device selected")
-            self.detail_sub.configure(text="Select a connected device or connect a new one.")
+            self.detail_pill.configure(text=_t("no_device"), text_color=MUTED, fg_color=CARD)
+            self.detail_name.configure(text=_t("no_device_selected"))
+            self.detail_sub.configure(text=_t("select_prompt"))
             for label in self.tile_values.values():
                 label.configure(text="—")
-            self._set_primary("▶  Mirror Screen", enabled=False)
+            self._set_primary(_t("mirror_screen"), enabled=False)
             self.btn_disconnect.grid_remove()
             return
 
@@ -2045,7 +2579,7 @@ class ScrcpyPanel:
         pill_text, pill_fg, pill_bg = state_pill(dev["state"])
         self.detail_pill.configure(text=pill_text, text_color=pill_fg, fg_color=pill_bg)
         self.detail_name.configure(text=device_name(dev))
-        connection = "Wireless (Wi-Fi)" if dev["wireless"] else "USB connection"
+        connection = _t("connection_wireless") if dev["wireless"] else _t("connection_usb")
         self.detail_sub.configure(text=f"{dev['serial']}  ·  {connection}")
 
         android = "—"
@@ -2054,15 +2588,15 @@ class ScrcpyPanel:
         resolution = info.get("resolution", "")
         self.tile_values["android"].configure(text=android)
         self.tile_values["resolution"].configure(text=resolution.replace("x", " × ") if resolution else "—")
-        self.tile_values["battery"].configure(text=f"%{info['battery']}" if info.get("battery") else "—")
+        self.tile_values["battery"].configure(text=_t("battery_value", b=info["battery"]) if info.get("battery") else "—")
 
         if self._is_running(dev["serial"]):
-            self._set_primary("Bring Mirroring Window to Front", enabled=True)
+            self._set_primary(_t("bring_to_front"), enabled=True)
         elif dev["state"] != "device":
-            texts = {"unauthorized": "Authorize on the Phone", "offline": "Device Offline"}
-            self._set_primary(texts.get(dev["state"], "Mirroring Unavailable"), enabled=False)
+            texts = {"unauthorized": _t("authorize_btn"), "offline": _t("offline_btn")}
+            self._set_primary(texts.get(dev["state"], _t("unavailable")), enabled=False)
         else:
-            self._set_primary("▶  Mirror Screen", enabled=True)
+            self._set_primary(_t("mirror_screen"), enabled=True)
 
         if dev["wireless"]:
             self.btn_disconnect.grid()
@@ -2127,10 +2661,10 @@ class ScrcpyPanel:
             card.set_running(False)
         self._update_detail()
         if code == 0:
-            self.set_status(f"Mirroring closed: {name}", "info", 5000)
+            self.set_status(_t("mirror_closed", name=name), "info", 5000)
         else:
-            detail = tail or "See scrcpy_panel.log for details"
-            self.set_status(f"Mirroring ended (code {code}): {name} — {detail}", "error", 14000)
+            detail = tail or _t("see_log")
+            self.set_status(_t("mirror_ended", code=code, name=name, detail=detail), "error", 14000)
 
     # ------------------------------------------------------------------
     # Eylemler
@@ -2144,9 +2678,9 @@ class ScrcpyPanel:
         if self._is_running(serial):
             title = self.proc_titles.get(serial, "")
             if title and focus_scrcpy_window(title):
-                self.set_status(f"{name} window brought to front.", "info", 3000)
+                self.set_status(_t("window_front", name=name), "info", 3000)
             else:
-                self.set_status(f"{name} is already being mirrored.", "info", 4000)
+                self.set_status(_t("already_mirroring", name=name), "info", 4000)
             return
         if dev["state"] != "device":
             self.set_status(state_hint(dev), "warn", 7000)
@@ -2157,10 +2691,10 @@ class ScrcpyPanel:
         name = device_name(dev)
         serial = dev["serial"]
         if not SCRCPY_EXE.exists():
-            self.set_status(f"scrcpy.exe not found: {SCRCPY_EXE}", "error", 10000)
+            self.set_status(_t("scrcpy_missing", path=SCRCPY_EXE), "error", 10000)
             return
         if not ADB_EXE.exists():
-            self.set_status(f"adb.exe not found: {ADB_EXE}", "error", 10000)
+            self.set_status(_t("adb_missing", path=ADB_EXE), "error", 10000)
             return
 
         title = f"{APP_NAME} - {name} [{serial}]"
@@ -2169,7 +2703,7 @@ class ScrcpyPanel:
             try:
                 RECORD_DIR.mkdir(parents=True, exist_ok=True)
             except OSError as exc:
-                self.set_status(f"Could not create the recordings folder: {exc}", "error", 9000)
+                self.set_status(_t("rec_folder_error", exc=exc), "error", 9000)
                 return
             record_path = RECORD_DIR / f"{sanitize_filename(name)}_{datetime.now():%Y%m%d_%H%M%S}.mp4"
 
@@ -2200,7 +2734,7 @@ class ScrcpyPanel:
                     log_file.close()
                 except Exception:
                     pass
-            self.set_status(f"scrcpy could not be started: {exc}", "error", 10000)
+            self.set_status(_t("scrcpy_start_failed", exc=exc), "error", 10000)
             log_event(f"scrcpy could not be started: {exc} | command: {args}")
             return
 
@@ -2215,9 +2749,9 @@ class ScrcpyPanel:
             card.set_running(True)
         self._update_detail()
         if record_path is not None:
-            self.set_status(f"Recording started: {name} → output\\recordings\\{record_path.name}", "ok", 7000)
+            self.set_status(_t("rec_started", name=name, file=record_path.name), "ok", 7000)
         else:
-            self.set_status(f"{name} is being mirrored...", "info", 3500)
+            self.set_status(_t("mirroring_start", name=name), "info", 3500)
 
     # ------------------------------------------------------------------
     # Çıktı klasörü
@@ -2228,9 +2762,9 @@ class ScrcpyPanel:
             if os.name == "nt":
                 os.startfile(str(OUTPUT_DIR))
             else:
-                self.set_status(f"Output folder: {OUTPUT_DIR}", "info", 6000)
+                self.set_status(_t("output_folder", path=OUTPUT_DIR), "info", 6000)
         except OSError as exc:
-            self.set_status(f"Could not open the folder: {exc}", "error", 7000)
+            self.set_status(_t("folder_failed", exc=exc), "error", 7000)
 
     # ------------------------------------------------------------------
     # ADB yenileme / kablosuz bağlantı
@@ -2240,14 +2774,14 @@ class ScrcpyPanel:
             return
         any_running = any(self._is_running(s) for s in list(self.procs))
         if any_running and not messagebox.askyesno(
-            "Restart ADB",
-            "Active mirroring sessions will be interrupted. Continue?",
+            _t("adb_restart_title"),
+            _t("adb_restart_q"),
             parent=self.root,
         ):
             return
         self.adb_busy = True
         self.btn_adb.configure(state="disabled")
-        self.set_status("Restarting ADB...", "info", 0)
+        self.set_status(_t("restarting_adb"), "info", 0)
 
         def work():
             err = None
@@ -2255,7 +2789,7 @@ class ScrcpyPanel:
                 run_capture([ADB_EXE, "kill-server"], timeout=10)
                 result = run_capture([ADB_EXE, "start-server"], timeout=25)
                 if result.returncode != 0:
-                    err = first_line(combined_output(result)) or f"exit code {result.returncode}"
+                    err = first_line(combined_output(result)) or _t("adb_exit", code=result.returncode)
             except Exception as exc:
                 err = str(exc)
 
@@ -2263,9 +2797,9 @@ class ScrcpyPanel:
                 self.adb_busy = False
                 self.btn_adb.configure(state="normal")
                 if err:
-                    self.set_status(f"ADB could not be restarted: {err}", "error", 9000)
+                    self.set_status(_t("adb_restart_failed", err=err), "error", 9000)
                 else:
-                    self.set_status("ADB restarted, scanning devices...", "info", 3500)
+                    self.set_status(_t("adb_restarted"), "info", 3500)
                     self.refresh_now()
 
             self.post(done)
@@ -2277,8 +2811,8 @@ class ScrcpyPanel:
         if dev is None or not dev["wireless"]:
             return
         serial = dev["serial"]
-        self.btn_disconnect.configure(state="disabled", text="Disconnecting...")
-        self.set_status(f"Disconnecting wireless device: {serial}...", "info", 0)
+        self.btn_disconnect.configure(state="disabled", text=_t("disconnecting"))
+        self.set_status(_t("wireless_disconnecting", serial=serial), "info", 0)
 
         def work():
             try:
@@ -2288,14 +2822,14 @@ class ScrcpyPanel:
                 out = str(exc)
 
             def done():
-                self.btn_disconnect.configure(state="normal", text="Disconnect Wireless")
+                self.btn_disconnect.configure(state="normal", text=_t("disconnect_wireless"))
                 if self._closing:
                     return
                 low = out.lower()
                 if "disconnected" in low or "no such device" in low:
-                    self.set_status(f"Wireless connection closed: {serial}", "info", 5000)
+                    self.set_status(_t("wireless_disconnected", serial=serial), "info", 5000)
                 else:
-                    self.set_status(f"Could not disconnect: {first_line(out) or 'unknown error'}", "warn", 7000)
+                    self.set_status(_t("disconnect_failed", detail=first_line(out) or _t("unknown_error")), "warn", 7000)
                 self.refresh_now()
 
             self.post(done)
@@ -2405,23 +2939,17 @@ def main() -> int:
     except OSError:
         pass
     if not SCRCPY_EXE.exists():
-        _show_fatal(
-            f"scrcpy.exe not found:\n{SCRCPY_EXE}\n\n"
-            "ScrcpyPanel must be in the same folder as scrcpy.exe and adb.exe."
-        )
+        _show_fatal(_t("fatal_missing", path=SCRCPY_EXE))
         return 1
     try:
-        ctk.set_appearance_mode("dark")
+        apply_appearance(load_settings())
         root = ctk.CTk()
         ScrcpyPanel(root)
         root.mainloop()
         return 0
     except Exception:
         log_exception("main")
-        _show_fatal(
-            "An unexpected error occurred while starting Scrcpy Panel.\n"
-            "See scrcpy_panel.log for details."
-        )
+        _show_fatal(_t("fatal_unexpected"))
         return 1
 
 
