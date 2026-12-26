@@ -35,7 +35,7 @@ import customtkinter as ctk
 from PIL import Image, ImageDraw
 
 APP_NAME = "Scrcpy Panel"
-APP_VERSION = "0.1.3"
+APP_VERSION = "0.1.4"
 APP_REPO = "skizilisik/ScrcpyPanel"
 GITHUB_LATEST_API = f"https://api.github.com/repos/{APP_REPO}/releases/latest"
 GITHUB_RELEASES_URL = f"https://github.com/{APP_REPO}/releases/latest"
@@ -1347,8 +1347,8 @@ class WirelessDialog(ctk.CTkToplevel):
             self.usb_menu = ctk.CTkOptionMenu(row, values=[placeholder], variable=self.usb_var, state="disabled", **menu_style)
             self.usb_menu.grid(row=0, column=0, sticky="ew", padx=(0, 8))
 
-        self.btn_tcpip = self._accent_button(row, _t("w_open"), self._prepare_wireless, width=170, height=34)
-        self.btn_tcpip.grid(row=0, column=1)
+        self.btn_tcpip = self._accent_button(row, _t("w_open"), self._prepare_wireless, width=240, height=34)
+        self.btn_tcpip.grid(row=0, column=1, sticky="ew")
         if not labels:
             self.btn_tcpip.configure(state="disabled", fg_color=CARD, hover_color=CARD, text_color=MUTED)
         self.tcpip_result = ctk.CTkLabel(
@@ -1387,8 +1387,8 @@ class WirelessDialog(ctk.CTkToplevel):
         )
         self.ip_entry.grid(row=0, column=0, sticky="ew", padx=(0, 8))
         self.ip_entry.bind("<Return>", lambda _e: self._connect_by_ip())
-        self.btn_connect = self._accent_button(row2, _t("w_connect"), self._connect_by_ip, width=110, height=34)
-        self.btn_connect.grid(row=0, column=1)
+        self.btn_connect = self._accent_button(row2, _t("w_connect"), self._connect_by_ip, width=160, height=34)
+        self.btn_connect.grid(row=0, column=1, sticky="ew")
         self.ip_result = ctk.CTkLabel(
             inner2,
             text=_t("w_ip_hint"),
@@ -1983,7 +1983,6 @@ class ScrcpyPanel:
         appear = ctk.CTkFrame(inner, fg_color="transparent")
         appear.pack(fill="x", pady=(10, 0))
         appear.grid_columnconfigure(1, weight=1)
-        appear.grid_columnconfigure(3, weight=1)
         menu_style2 = dict(
             height=30,
             corner_radius=8,
@@ -1999,32 +1998,41 @@ class ScrcpyPanel:
             dynamic_resizing=False,
             anchor="w",
         )
-        ctk.CTkLabel(appear, text=_t("language"), font=(FONT, 12), text_color=MUTED, anchor="w").grid(
+        # Dil satırı
+        lang_row = ctk.CTkFrame(appear, fg_color="transparent")
+        lang_row.pack(fill="x", pady=(0, 6))
+        lang_row.grid_columnconfigure(1, weight=1)
+        ctk.CTkLabel(lang_row, text=_t("language"), font=(FONT, 12), text_color=MUTED, anchor="w").grid(
             row=0, column=0, sticky="w", padx=(0, 8)
         )
         self.lang_var = tk.StringVar(value=lang_label_for(self.settings.get("lang", "tr")))
         self.lang_menu = ctk.CTkOptionMenu(
-            appear,
+            lang_row,
             values=["Türkçe", "English"],
             variable=self.lang_var,
             command=self._on_lang_change,
-            width=120,
-            **menu_style2,
-        )
-        self.lang_menu.grid(row=0, column=1, sticky="ew", padx=(0, 12))
-        ctk.CTkLabel(appear, text=_t("theme"), font=(FONT, 12), text_color=MUTED, anchor="w").grid(
-            row=0, column=2, sticky="w", padx=(0, 8)
-        )
-        self.theme_var = tk.StringVar(value=theme_label_for(self.settings.get("theme", "dark")))
-        self.theme_menu = ctk.CTkOptionMenu(
-            appear,
-            values=theme_option_labels(),
-            variable=self.theme_var,
-            command=self._on_theme_change,
             width=160,
             **menu_style2,
         )
-        self.theme_menu.grid(row=0, column=3, sticky="ew")
+        self.lang_menu.grid(row=0, column=1, sticky="ew")
+
+        # Tema satırı
+        theme_row = ctk.CTkFrame(appear, fg_color="transparent")
+        theme_row.pack(fill="x")
+        theme_row.grid_columnconfigure(1, weight=1)
+        ctk.CTkLabel(theme_row, text=_t("theme"), font=(FONT, 12), text_color=MUTED, anchor="w").grid(
+            row=0, column=0, sticky="w", padx=(0, 8), pady=(6, 0)
+        )
+        self.theme_var = tk.StringVar(value=theme_label_for(self.settings.get("theme", "dark")))
+        self.theme_menu = ctk.CTkOptionMenu(
+            theme_row,
+            values=theme_option_labels(),
+            variable=self.theme_var,
+            command=self._on_theme_change,
+            width=200,
+            **menu_style2,
+        )
+        self.theme_menu.grid(row=0, column=1, sticky="ew", pady=(6, 0))
 
     def _build_status_bar(self) -> None:
         bar = ctk.CTkFrame(self.root, fg_color=SURFACE, corner_radius=10, height=34)
