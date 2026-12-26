@@ -1,0 +1,10 @@
+# Bu depoda yalnızca kaynak ve yardımcı dosyalar izlenir.
+# scrcpy/adb çalıştırılabilirleri ve derleme çıktıları releases'te yayınlanır.
+/*
+!.gitignore
+!README.md
+!VERSION
+!ScrcpyPanel.pyw
+!scrcpy_panel.ico
+!build_release.py
+!version_info.txt
