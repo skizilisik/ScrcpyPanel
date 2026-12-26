@@ -35,7 +35,7 @@ import customtkinter as ctk
 from PIL import Image, ImageDraw
 
 APP_NAME = "Scrcpy Panel"
-APP_VERSION = "0.1.9"
+APP_VERSION = "0.1.10"
 APP_REPO = "skizilisik/ScrcpyPanel"
 GITHUB_LATEST_API = f"https://api.github.com/repos/{APP_REPO}/releases/latest"
 GITHUB_RELEASES_URL = f"https://github.com/{APP_REPO}/releases/latest"
@@ -1715,7 +1715,7 @@ class ScrcpyPanel:
             border_width=1, border_color=ACCENT_BORDER, text_color=ACCENT,
             command=self._on_update_clicked,
         )
-        self.btn_update.pack(side="left")
+        self.btn_update.pack_forget()  # Yeni sürüm bulunana kadar gizli
 
         # --- Alt satır: Tema ve Dil seçicileri (yanyana, kesintisiz) ---
         bottom_row = ctk.CTkFrame(right, fg_color="transparent")

@@ -57,6 +57,13 @@ def set_source_version(v: str) -> None:
     if count != 1:
         sys.exit("ERROR: APP_VERSION not found in ScrcpyPanel.pyw.")
     SRC.write_text(new, encoding="utf-8")
+    # part01.py'yi de güncelle (kaynak parça dosyası)
+    part01 = Path(r"C:\Users\i5\AppData\Local\Temp\opencode\panel_parts\part01.py")
+    if part01.exists():
+        text = part01.read_text(encoding="utf-8")
+        new, count = re.subn(r'APP_VERSION = "[^"]+"', f'APP_VERSION = "{v}"', text, count=1)
+        if count == 1:
+            part01.write_text(new, encoding="utf-8")
 
 
 def set_info_version(v: str) -> None:
