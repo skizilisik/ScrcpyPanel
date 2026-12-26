@@ -35,7 +35,7 @@ import customtkinter as ctk
 from PIL import Image, ImageDraw
 
 APP_NAME = "Scrcpy Panel"
-APP_VERSION = "0.1.4"
+APP_VERSION = "0.1.5"
 APP_REPO = "skizilisik/ScrcpyPanel"
 GITHUB_LATEST_API = f"https://api.github.com/repos/{APP_REPO}/releases/latest"
 GITHUB_RELEASES_URL = f"https://github.com/{APP_REPO}/releases/latest"
@@ -1683,7 +1683,81 @@ class ScrcpyPanel:
         ).grid(row=2, column=1, sticky="nw", pady=(2, 0))
 
         right = ctk.CTkFrame(header, fg_color="transparent")
-        right.grid(row=0, column=2, rowspan=2, sticky="e")
+        right.grid(row=0, column=2, rowspan=3, sticky="e")
+        right.grid_columnconfigure(0, weight=1)  # esnek boşluk: elemanları sağa it
+
+        self.version_label = ctk.CTkLabel(
+            right,
+            text="scrcpy",
+            font=(FONT, 12),
+            text_color=MUTED,
+            fg_color=CARD,
+            corner_radius=14,
+            height=28,
+            width=96,
+        )
+        self.version_label.grid(row=0, column=1, padx=(0, 8))
+
+        self.adb_pill = ctk.CTkLabel(
+            right,
+            text=_t("scanning"),
+            font=(FONT, 12, "bold"),
+            text_color=AMBER,
+            fg_color=AMBER_BG,
+            corner_radius=14,
+            height=28,
+            width=126,
+        )
+        self.adb_pill.grid(row=0, column=2, padx=(0, 8))
+
+        # Tema seçicisi
+        self.theme_var = tk.StringVar(value=theme_label_for(self.settings.get("theme", "dark")))
+        self.theme_menu = ctk.CTkOptionMenu(
+            right,
+            values=theme_option_labels(),
+            variable=self.theme_var,
+            command=self._on_theme_change,
+            width=150,
+            height=28,
+            corner_radius=14,
+            font=(FONT, 12),
+            dropdown_font=(FONT, 12),
+            fg_color=CARD,
+            button_color=CARD_HOVER,
+            button_hover_color=BORDER,
+            text_color=TEXT,
+            dropdown_fg_color=CARD,
+            dropdown_hover_color=CARD_SELECTED,
+            dropdown_text_color=TEXT,
+            dynamic_resizing=False,
+            anchor="w",
+        )
+        self.theme_menu.grid(row=0, column=3, padx=(0, 8))
+
+        # Dil seçicisi
+        self.lang_var = tk.StringVar(value=lang_label_for(self.settings.get("lang", "tr")))
+        self.lang_menu = ctk.CTkOptionMenu(
+            right,
+            values=["Türkçe", "English"],
+            variable=self.lang_var,
+            command=self._on_lang_change,
+            width=120,
+            height=28,
+            corner_radius=14,
+            font=(FONT, 12),
+            dropdown_font=(FONT, 12),
+            fg_color=CARD,
+            button_color=CARD_HOVER,
+            button_hover_color=BORDER,
+            text_color=TEXT,
+            dropdown_fg_color=CARD,
+            dropdown_hover_color=CARD_SELECTED,
+            dropdown_text_color=TEXT,
+            dynamic_resizing=False,
+            anchor="w",
+        )
+        self.lang_menu.grid(row=0, column=4, padx=(0, 8))
+
         self.btn_update = ctk.CTkButton(
             right,
             text=_t("update_btn"),
@@ -1698,28 +1772,7 @@ class ScrcpyPanel:
             text_color=ACCENT,
             command=self._on_update_clicked,
         )
-        self.adb_pill = ctk.CTkLabel(
-            right,
-            text=_t("scanning"),
-            font=(FONT, 12, "bold"),
-            text_color=AMBER,
-            fg_color=AMBER_BG,
-            corner_radius=14,
-            height=28,
-            width=126,
-        )
-        self.adb_pill.pack(side="left", padx=(0, 8))
-        self.version_label = ctk.CTkLabel(
-            right,
-            text="scrcpy",
-            font=(FONT, 12),
-            text_color=MUTED,
-            fg_color=CARD,
-            corner_radius=14,
-            height=28,
-            width=96,
-        )
-        self.version_label.pack(side="left")
+        self.btn_update.grid(row=0, column=5, padx=(0, 0))
 
     def _build_body(self) -> None:
         body = ctk.CTkFrame(self.root, fg_color="transparent")
@@ -1978,61 +2031,6 @@ class ScrcpyPanel:
             command=lambda: self._on_switch_toggle("record"),
         ).pack(side="left")
         ctk.CTkLabel(rec_row, text=_t("rec_path"), font=(FONT, 11), text_color=DIM).pack(side="right")
-
-        # ---------------- language / theme row ----------------
-        appear = ctk.CTkFrame(inner, fg_color="transparent")
-        appear.pack(fill="x", pady=(10, 0))
-        appear.grid_columnconfigure(1, weight=1)
-        menu_style2 = dict(
-            height=30,
-            corner_radius=8,
-            font=(FONT, 12),
-            dropdown_font=(FONT, 12),
-            fg_color=CARD,
-            button_color=CARD_HOVER,
-            button_hover_color=BORDER,
-            text_color=TEXT,
-            dropdown_fg_color=CARD,
-            dropdown_hover_color=CARD_SELECTED,
-            dropdown_text_color=TEXT,
-            dynamic_resizing=False,
-            anchor="w",
-        )
-        # Dil satırı
-        lang_row = ctk.CTkFrame(appear, fg_color="transparent")
-        lang_row.pack(fill="x", pady=(0, 6))
-        lang_row.grid_columnconfigure(1, weight=1)
-        ctk.CTkLabel(lang_row, text=_t("language"), font=(FONT, 12), text_color=MUTED, anchor="w").grid(
-            row=0, column=0, sticky="w", padx=(0, 8)
-        )
-        self.lang_var = tk.StringVar(value=lang_label_for(self.settings.get("lang", "tr")))
-        self.lang_menu = ctk.CTkOptionMenu(
-            lang_row,
-            values=["Türkçe", "English"],
-            variable=self.lang_var,
-            command=self._on_lang_change,
-            width=160,
-            **menu_style2,
-        )
-        self.lang_menu.grid(row=0, column=1, sticky="ew")
-
-        # Tema satırı
-        theme_row = ctk.CTkFrame(appear, fg_color="transparent")
-        theme_row.pack(fill="x")
-        theme_row.grid_columnconfigure(1, weight=1)
-        ctk.CTkLabel(theme_row, text=_t("theme"), font=(FONT, 12), text_color=MUTED, anchor="w").grid(
-            row=0, column=0, sticky="w", padx=(0, 8), pady=(6, 0)
-        )
-        self.theme_var = tk.StringVar(value=theme_label_for(self.settings.get("theme", "dark")))
-        self.theme_menu = ctk.CTkOptionMenu(
-            theme_row,
-            values=theme_option_labels(),
-            variable=self.theme_var,
-            command=self._on_theme_change,
-            width=200,
-            **menu_style2,
-        )
-        self.theme_menu.grid(row=0, column=1, sticky="ew", pady=(6, 0))
 
     def _build_status_bar(self) -> None:
         bar = ctk.CTkFrame(self.root, fg_color=SURFACE, corner_radius=10, height=34)
