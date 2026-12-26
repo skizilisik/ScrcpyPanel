@@ -1,17 +1,17 @@
 # -*- coding: utf-8 -*-
 """
-Scrcpy Panel — derleme / sürüm / yayın otomasyonu
-================================================
-Her başarılı derlemede sürüm v0.1.<N+1> olur:
+Scrcpy Panel — build / version / release automation
+===================================================
+Every successful build becomes version v0.1.<N+1>:
 
-1. VERSION dosyasındaki sürümü bir artırır (ör. 0.1.0 -> 0.1.1)
-2. ScrcpyPanel.pyw içindeki APP_VERSION ve version_info.txt'yi günceller
-3. PyInstaller ile ScrcpyPanel.exe derler (hata olursa her şeyi geri alır)
-4. Kaynak kodu GitHub'a commit + push eder
-5. Tüm klasörü içeren ScrcpyPanel_vX.Y.Z_win64.zip paketini oluşturur
-6. GitHub'da vX.Y.Z etiketiyle yeni release yayınlar (zip varlık olarak eklenir)
+1. Increments the version in the VERSION file (e.g. 0.1.0 -> 0.1.1)
+2. Updates APP_VERSION in ScrcpyPanel.pyw and version_info.txt
+3. Builds ScrcpyPanel.exe with PyInstaller (rolls everything back on failure)
+4. Commits and pushes the source code to GitHub
+5. Creates the ScrcpyPanel_vX.Y.Z_win64.zip package containing the whole folder
+6. Publishes a new release tagged vX.Y.Z on GitHub (zip attached as an asset)
 
-Kullanım:  python build_release.py
+Usage:  python build_release.py
 """
 import re
 import shutil
@@ -55,7 +55,7 @@ def set_source_version(v: str) -> None:
     text = SRC.read_text(encoding="utf-8")
     new, count = re.subn(r'APP_VERSION = "[^"]+"', f'APP_VERSION = "{v}"', text, count=1)
     if count != 1:
-        sys.exit("HATA: ScrcpyPanel.pyw içinde APP_VERSION bulunamadı.")
+        sys.exit("ERROR: APP_VERSION not found in ScrcpyPanel.pyw.")
     SRC.write_text(new, encoding="utf-8")
 
 
@@ -92,9 +92,9 @@ def build_exe() -> None:
     )
     exe = dist / EXE_NAME
     if result.returncode != 0 or not exe.exists():
-        raise RuntimeError("PyInstaller derlemesi başarısız oldu.")
+        raise RuntimeError("PyInstaller build failed.")
     shutil.copy2(exe, BASE / EXE_NAME)
-    print(f"Derleme tamam: {BASE / EXE_NAME}")
+    print(f"Build complete: {BASE / EXE_NAME}")
 
 
 def make_zip(v: str) -> Path:
@@ -108,7 +108,7 @@ def make_zip(v: str) -> Path:
                 continue
             if path.is_file():
                 zf.write(path, rel)
-    print(f"Release paketi: {zip_path} ({zip_path.stat().st_size} bayt)")
+    print(f"Release package: {zip_path} ({zip_path.stat().st_size} bytes)")
     return zip_path
 
 
@@ -118,17 +118,17 @@ def git(*args) -> int:
 
 def publish(v: str, zip_path: Path) -> None:
     git("add", "-A")
-    if git("commit", "-m", f"Derleme v{v}") == 0:
+    if git("commit", "-m", f"Build v{v}") == 0:
         git("push", "origin", "HEAD:main")
     else:
-        print("Commit edilecek değişiklik yok, push atlanıyor.")
-    stamp = datetime.now().strftime("%d.%m.%Y")
+        print("Nothing to commit, skipping push.")
+    stamp = datetime.now().strftime("%Y-%m-%d")
     notes = (
         f"Scrcpy Panel **v{v}** ({stamp})\n\n"
-        f"- Otomatik derleme: sürüm v0.1.N kuralına göre artırıldı.\n"
-        "- Temel: scrcpy 5.2 (Genymobile)\n"
-        "- Geliştirici: MiCR0\n\n"
-        "İndirme: `ScrcpyPanel_v{v}_win64.zip` — klasörü çıkartıp `ScrcpyPanel.exe` dosyasını çalıştırın."
+        f"- Automatic build: version incremented according to the v0.1.N scheme.\n"
+        "- Based on: scrcpy 5.2 (Genymobile)\n"
+        "- Developer: MiCR0\n\n"
+        f"Download: `ScrcpyPanel_v{v}_win64.zip` — extract the folder and run `ScrcpyPanel.exe`."
     )
     result = run(
         [
@@ -140,13 +140,13 @@ def publish(v: str, zip_path: Path) -> None:
         ]
     )
     if result.returncode != 0:
-        raise RuntimeError("GitHub release oluşturulamadı.")
+        raise RuntimeError("GitHub release could not be created.")
 
 
 def main() -> int:
     current = read_version()
     new = bump(current)
-    print(f"Sürüm: v{current} -> v{new}")
+    print(f"Version: v{current} -> v{new}")
 
     original_src = SRC.read_bytes()
     original_info = INFO_FILE.read_bytes()
@@ -156,9 +156,8 @@ def main() -> int:
         build_exe()
     except Exception as exc:
         SRC.write_bytes(original_src)
-        INFO_FILE_bytes = original_info
-        INFO_FILE.write_bytes(INFO_FILE_bytes)
-        print(f"HATA: {exc} — kaynak v{current} sürümüne geri alındı.")
+        INFO_FILE.write_bytes(original_info)
+        print(f"ERROR: {exc} — source rolled back to v{current}.")
         return 1
 
     write_version(new)
@@ -166,9 +165,9 @@ def main() -> int:
     try:
         publish(new, zip_path)
     except Exception as exc:
-        print(f"HATA: {exc}")
+        print(f"ERROR: {exc}")
         return 1
-    print(f"TAMAM: v{new} derlendi, GitHub'da release yayınlandı.")
+    print(f"DONE: v{new} built and release published on GitHub.")
     return 0
 
 

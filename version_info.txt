@@ -17,10 +17,10 @@ VSVersionInfo(
           '040904B0',
           [
             StringStruct('CompanyName', 'Scrcpy Panel'),
-            StringStruct('FileDescription', 'Scrcpy Panel - Android ekran yansitma merkezi'),
+            StringStruct('FileDescription', 'Scrcpy Panel - Android screen mirroring center'),
             StringStruct('FileVersion', '0.1.1.0'),
             StringStruct('InternalName', 'ScrcpyPanel'),
-            StringStruct('LegalCopyright', 'scrcpy (Genymobile) uzerine ozel arayuz - Gelistirici: MiCR0'),
+            StringStruct('LegalCopyright', 'Custom UI over scrcpy (Genymobile) - Developer: MiCR0'),
             StringStruct('OriginalFilename', 'ScrcpyPanel.exe'),
             StringStruct('ProductName', 'Scrcpy Panel'),
             StringStruct('ProductVersion', '0.1.1.0')

@@ -1,55 +1,55 @@
 # Scrcpy Panel
 
-**Android ekran yansıtma merkezi** — [scrcpy](https://github.com/Genymobile/scrcpy) (v5.2) üzerine özel, Türkçe masaüstü arayüzü.
+**Android screen mirroring center** — a custom desktop UI built on top of [scrcpy](https://github.com/Genymobile/scrcpy) (v5.2).
 
-Geliştirici: **MiCR0**
+Developer: **MiCR0**
 
 ---
 
-## Özellikler
+## Features
 
-- Bağlı cihazları otomatik tarama (USB + kablosuz/ADB connect)
-- Cihaz başına model, Android sürümü, pil ve çözünürlük bilgisi
-- Durum rozetleri: **Hazır**, **İzin bekliyor**, **Çevrimdışı**
-- Seçim: **↑ ↓ / Home / End** tuşları veya fare; **Enter** veya çift tıklama ile yansıtma; **F5** yenileme
-- Aynı anda birden fazla cihaz yansıtma; çalışan pencereyi öne getirme
-- Yansıtma ayarları: her zaman üstte, ekran açık kalsın, ekranı kapat, sesi kapat, maks. boyut, FPS, bit hızı
-- **MP4 kaydı** (`cikti\kayitlar` klasörüne)
-- **Kablosuz Bağlan**: USB'li cihazı TCP moduna alma, IP:Port ile bağlanma, bağlantıyı kesme
-- **ADB Yenile** ile sunucu yeniden başlatma
-- Ayarlar `scrcpy_panel_ayarlar.json` dosyasında saklanır
-- **Güncelleme kontrolü**: yeni sürüm yayınlandığında arayüzde "Güncelle" düğmesi belirir
+- Automatic scanning of connected devices (USB + wireless/ADB connect)
+- Per-device model, Android version, battery and resolution info
+- Status badges: **Ready**, **Permission pending**, **Offline**
+- Selection: **↑ ↓ / Home / End** keys or mouse; mirror with **Enter** or double-click; **F5** to refresh
+- Mirror multiple devices at the same time; bring a running window to front
+- Mirroring settings: always on top, stay awake, turn screen off, mute audio, max size, FPS, bitrate
+- **MP4 recording** (saved to the `output\recordings` folder)
+- **Wireless Connect**: put a USB device into TCP mode, connect via IP:Port, disconnect
+- **Restart ADB** to restart the ADB server
+- Settings are stored in `scrcpy_panel_ayarlar.json`
+- **Update check**: an "Update" button appears in the UI when a newer version is released
 
-## İndirme
+## Download
 
-En son sürümü [Releases](https://github.com/skizilisik/ScrcpyPanel/releases/latest) sayfasından indirin:
+Get the latest release from the [Releases](https://github.com/skizilisik/ScrcpyPanel/releases/latest) page:
 
-- `ScrcpyPanel_vX.Y.Z_win64.zip` → klasörü çıkartıp `ScrcpyPanel.exe` dosyasını çalıştırın.
-- Paket, scrcpy 5.2 ve adb dahil tüm gerekli dosyaları içerir; ek kurulum gerektirmez.
+- Download `ScrcpyPanel_vX.Y.Z_win64.zip` → extract the folder and run `ScrcpyPanel.exe`.
+- The package includes scrcpy 5.2, adb and all required files; no additional setup is needed.
 
-## Gereksinimler
+## Requirements
 
 - Windows 10/11 (64-bit)
-- Telefonda **USB hata ayıklama** açık olmalı (Geliştirici Seçenekleri)
-- Kablosuz bağlantı için telefon ve bilgisayar aynı Wi-Fi ağında olmalı
+- **USB debugging** must be enabled on the phone (Developer Options)
+- For wireless connections, the phone and the computer must be on the same Wi-Fi network
 
-## Sürümleme
+## Versioning
 
-Sürüm biçimi `v0.1.N` şeklindedir. **Her başarılı derlemede N otomatik olarak 1 artar**, kaynak güncellenir, GitHub'a gönderilir ve yeni bir release yayınlanır:
+The version format is `v0.1.N`. **Every successful build automatically increments N by 1**, updates the source, pushes it to GitHub and publishes a new release:
 
 ```bash
 python build_release.py
 ```
 
-Betik şu adımları yapar:
+The script performs the following steps:
 
-1. `VERSION` dosyasındaki sürümü `v0.1.N+1` olarak artırır
-2. `ScrcpyPanel.pyw` içindeki `APP_VERSION` ve `version_info.txt` içeriğini günceller
-3. PyInstaller ile `ScrcpyPanel.exe` derler (başarısız olursa geri alır)
-4. Kaynak kodu commit + push eder
-5. Tüm klasörü içeren `ScrcpyPanel_vX.Y.Z_win64.zip` paketini oluşturur
-6. GitHub'da `vX.Y.Z` etiketiyle yeni release yayınlar (zip dahil)
+1. Increments the version in the `VERSION` file to `v0.1.N+1`
+2. Updates `APP_VERSION` in `ScrcpyPanel.pyw` and the contents of `version_info.txt`
+3. Builds `ScrcpyPanel.exe` with PyInstaller (rolls back on failure)
+4. Commits and pushes the source code
+5. Creates the `ScrcpyPanel_vX.Y.Z_win64.zip` package containing the whole folder
+6. Publishes a new release tagged `vX.Y.Z` on GitHub (with the zip attached)
 
-## Yasal
+## Legal
 
-Bu arayüz, [Genymobile](https://github.com/Genymobile/scrcpy) tarafından Apache 2.0 lisansıyla yayınlanan **scrcpy** 5.2 sürümünü kullanır ve onun Komut satırı arayüzünü yönetir. scrcpy'nin kendisi değiştirilmemiştir.
+This UI uses **scrcpy** 5.2, released under the Apache 2.0 license by [Genymobile](https://github.com/Genymobile/scrcpy), and drives its command-line interface. scrcpy itself is not modified.
