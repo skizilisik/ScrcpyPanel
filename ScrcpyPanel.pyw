@@ -35,7 +35,7 @@ import customtkinter as ctk
 from PIL import Image, ImageDraw
 
 APP_NAME = "Scrcpy Panel"
-APP_VERSION = "0.1.8"
+APP_VERSION = "0.1.9"
 APP_REPO = "skizilisik/ScrcpyPanel"
 GITHUB_LATEST_API = f"https://api.github.com/repos/{APP_REPO}/releases/latest"
 GITHUB_RELEASES_URL = f"https://github.com/{APP_REPO}/releases/latest"
@@ -160,6 +160,9 @@ TRANSLATIONS = {
         "update_status": "New version released: v{version} (currently v{current}). Press the 'Update' button.",
         "update_check_failed": "Update check failed.",
         "open_download_failed": "Could not open download page: {url}",
+        "updating": "⏳ Updating...",
+        "restarting": "🔄 Restarting...",
+        "update_failed": "Update failed: {error}",
         "scanning": "● Scanning",
         "adb_ready": "● ADB ready",
         "adb_error": "● ADB error",
@@ -306,6 +309,9 @@ TRANSLATIONS = {
         "update_status": "Yeni sürüm yayınlandı: v{version} (şu an v{current}). 'Güncelle' düğmesine basın.",
         "update_check_failed": "Güncelleme kontrolü yapılamadı.",
         "open_download_failed": "İndirme sayfası açılamadı: {url}",
+        "updating": "⏳ Güncelleniyor...",
+        "restarting": "🔄 Yeniden başlatılıyor...",
+        "update_failed": "Güncelleme başarısız: {error}",
         "scanning": "● Taranıyor",
         "adb_ready": "● ADB hazır",
         "adb_error": "● ADB hatası",
@@ -2313,7 +2319,17 @@ class ScrcpyPanel:
             if not tag:
                 return
             if parse_version(tag) > parse_version(APP_VERSION):
-                url = data.get("html_url") or GITHUB_RELEASES_URL
+                # Zip asset URL'sini bul (otomatik güncelleme için)
+                assets = data.get("assets") or []
+                zip_url = None
+                for asset in assets:
+                    name = str(asset.get("name") or "")
+                    if name.endswith(".zip") and "win64" in name:
+                        zip_url = asset.get("browser_download_url")
+                        break
+                if not zip_url and assets:
+                    zip_url = assets[0].get("browser_download_url")
+                url = zip_url or data.get("html_url") or GITHUB_RELEASES_URL
                 self.post(lambda t=tag, u=url: self._show_update_button(t, u))
         except Exception:
             log_event(_t("update_check_failed"))
@@ -2335,12 +2351,95 @@ class ScrcpyPanel:
         except Exception:
             log_exception("show_update_button")
 
-    @staticmethod
-    def _on_update_clicked(url: str | None = None) -> None:
+    def _on_update_clicked(self, url: str | None = None) -> None:
+        """Otomatik güncelleme: indir, kur, yeniden başlat."""
+        if not url or url == GITHUB_RELEASES_URL:
+            try:
+                webbrowser.open(url or GITHUB_RELEASES_URL)
+            except Exception:
+                log_event(_t("open_download_failed", url=url))
+            return
+
+        # Arka planda indir + kur
+        threading.Thread(target=self._do_auto_update, args=(url,), daemon=True).start()
+
+    def _do_auto_update(self, url: str) -> None:
+        """Zip indir, çıkar, exe'yi değiştir, yeniden başlat."""
+        import urllib.request
+        import zipfile
+
         try:
-            webbrowser.open(url or GITHUB_RELEASES_URL)
+            self.post(lambda: self.set_status(_t("updating"), "warn", 0))
         except Exception:
-            log_event(_t("open_download_failed", url=url))
+            pass
+
+        try:
+            # 1. Zip indir
+            tmp_dir = Path(tempfile.mkdtemp(prefix="scrcpy_update_"))
+            zip_path = tmp_dir / "update.zip"
+            request = urllib.request.Request(url, headers={"User-Agent": f"{APP_NAME}/{APP_VERSION}"})
+            with urllib.request.urlopen(request, timeout=60) as resp:
+                with open(zip_path, "wb") as f:
+                    shutil.copyfileobj(resp, f)
+
+            # 2. Çıkar
+            extract_dir = tmp_dir / "extracted"
+            extract_dir.mkdir()
+            with zipfile.ZipFile(zip_path, "r") as zf:
+                zf.extractall(extract_dir)
+
+            # 3. Yeni exe'yi bul
+            new_exe = None
+            for p in extract_dir.rglob("ScrcpyPanel.exe"):
+                new_exe = p
+                break
+            if not new_exe:
+                # exe adı farklı olabilir, ilk .exe dosyasını al
+                for p in extract_dir.rglob("*.exe"):
+                    new_exe = p
+                    break
+            if not new_exe or not new_exe.exists():
+                raise FileNotFoundError("Yeni exe bulunamadı")
+
+            # 4. Mevcut exe yolunu al
+            if getattr(sys, "frozen", False):
+                current_exe = Path(sys.executable)
+            else:
+                current_exe = Path(__file__).resolve().parent / "ScrcpyPanel.exe"
+
+            # 5. Batch dosyası oluştur (exe'yi değiştir + yeniden başlat)
+            bat_path = tmp_dir / "update.bat"
+            bat_content = f"""@echo off
+timeout /t 2 /nobreak >nul
+copy /y "{new_exe}" "{current_exe}" >nul 2>&1
+if errorlevel 1 (
+    timeout /t 3 /nobreak >nul
+    copy /y "{new_exe}" "{current_exe}" >nul 2>&1
+)
+start "" "{current_exe}"
+del "{bat_path}"
+rmdir /s /q "{tmp_dir}"
+"""
+            bat_path.write_text(bat_content, encoding="utf-8")
+
+            # 6. Batch'ı çalıştır ve uygulamayı kapat
+            self.post(lambda: self.set_status(_t("restarting"), "ok", 0))
+            subprocess.Popen(["cmd", "/c", str(bat_path)], creationflags=subprocess.CREATE_NEW_CONSOLE)
+            time.sleep(1)
+            self._closing = True
+            self.root.after(100, self.root.destroy)
+
+        except Exception as e:
+            log_exception("auto_update")
+            try:
+                self.post(lambda: self.set_status(_t("update_failed", error=str(e)), "err", 0))
+            except Exception:
+                pass
+            # Hata olursa browser'da aç
+            try:
+                webbrowser.open(GITHUB_RELEASES_URL)
+            except Exception:
+                pass
 
     # ------------------------------------------------------------------
     # Aygıt listesi güncelleme (UI iş parçacığı)
